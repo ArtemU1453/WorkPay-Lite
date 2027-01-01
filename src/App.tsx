@@ -22,6 +22,7 @@ function App() {
   const [advanceInput, setAdvanceInput] = useState("");
   const [bankSalaryInput, setBankSalaryInput] = useState("");
   const [cashInput, setCashInput] = useState("");
+  const [cashSecondInput, setCashSecondInput] = useState("");
   const [bonusInput, setBonusInput] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(monthKey(new Date()));
@@ -64,7 +65,8 @@ function App() {
   const paymentEarned = monthlyWork.find((item) => item.month === paymentMonth)?.earningsCents ?? 0;
   const advancePaid = paymentRecord?.advanceCents ?? 0;
   const bankPaid = paymentRecord?.bankSalaryCents ?? 0;
-  const cashPaid = paymentRecord?.cashCents ?? 0;
+  const cashPayments = paymentRecord?.cashPaymentsCents ?? [paymentRecord?.cashCents ?? 0];
+  const cashPaid = cashPayments.reduce((sum, amount) => sum + amount, 0);
   const paymentBonus = paymentRecord?.bonusCents ?? 0;
   const paidTotal = advancePaid + bankPaid + cashPaid;
   const cashDue = Math.max(0, paymentEarned - paidTotal);
@@ -151,7 +153,9 @@ function App() {
   useEffect(() => {
     setAdvanceInput(paymentRecord ? (paymentRecord.advanceCents / 100).toFixed(2) : "");
     setBankSalaryInput(paymentRecord ? (paymentRecord.bankSalaryCents / 100).toFixed(2) : "");
-    setCashInput(paymentRecord ? (paymentRecord.cashCents / 100).toFixed(2) : "");
+    const cashPayments = paymentRecord?.cashPaymentsCents ?? [paymentRecord?.cashCents ?? 0];
+    setCashInput(((cashPayments[0] ?? 0) / 100).toFixed(2));
+    setCashSecondInput(((cashPayments[1] ?? 0) / 100).toFixed(2));
     setBonusInput(paymentRecord ? (paymentRecord.bonusCents / 100).toFixed(2) : "");
     setPaymentError("");
   }, [paymentMonth, payments]);
@@ -159,15 +163,18 @@ function App() {
   async function submitPayments() {
     const advance = parseMoneyToCents(advanceInput || "0");
     const bank = parseMoneyToCents(bankSalaryInput || "0");
-    const cash = parseMoneyToCents(cashInput || "0");
+    const cashFirst = parseMoneyToCents(cashInput || "0");
+    const cashSecond = parseMoneyToCents(cashSecondInput || "0");
     const bonus = parseMoneyToCents(bonusInput || "0");
-    if (advance === null || bank === null || cash === null || bonus === null) {
+    if (advance === null || bank === null || cashFirst === null || cashSecond === null || bonus === null) {
       setPaymentError("Проверь суммы. Используй формат 150,00.");
       return;
     }
     const next: MonthlyPayment = {
       month: paymentMonth, advanceCents: advance, bankSalaryCents: bank,
-      cashCents: cash, bonusCents: bonus, updatedAt: new Date().toISOString(),
+      cashCents: cashFirst + cashSecond,
+      cashPaymentsCents: [cashFirst, cashSecond],
+      bonusCents: bonus, updatedAt: new Date().toISOString(),
     };
     try {
       await savePayment(next);
@@ -226,14 +233,15 @@ function App() {
           <div className="payment-line"><div><strong>Аванс на карту</strong><span>Первая выплата</span></div><b>{formatMoney(advancePaid)}</b></div>
           <div className="payment-line"><div><strong>Основная часть на карту</strong><span>Окончательная выплата</span></div><b>{formatMoney(bankPaid)}</b></div>
           <div className="payment-line"><div><strong>Наличными</strong><span>Фактически получено</span></div><b>{formatMoney(cashPaid)}</b></div>
-          <div className="payment-due"><span>Осталось получить наличными</span><strong>{formatMoney(cashDue)}</strong></div>
-          <div className="payment-status"><span>Статус зарплаты</span><b className={cashDue === 0 && paymentEarned > 0 ? "paid" : "pending"}>{cashDue === 0 && paymentEarned > 0 ? "Оплачено" : "Ожидает выплату"}</b></div>
+          <div className="payment-due"><span>Долг работодателя</span><strong>{formatMoney(cashDue)}</strong></div>
+          <div className="payment-status"><span>Статус зарплаты</span><b className={cashDue === 0 && paymentEarned > 0 ? "paid" : "pending"}>{cashDue === 0 && paymentEarned > 0 ? "Оплачено" : paymentEarned > 0 ? `Не оплачено · долг ${formatMoney(cashDue)}` : "Ожидает начисления"}</b></div>
         </section>
         <section className="settings-card">
           <div className="settings-title"><Banknote /><div><strong>Внести выплаты</strong><span>Укажи фактически полученные суммы</span></div></div>
           <label>Аванс на карту, Br<input inputMode="decimal" placeholder="0,00" value={advanceInput} onChange={(event) => setAdvanceInput(event.target.value)} /></label>
           <label>Основная часть на карту, Br<input inputMode="decimal" placeholder="0,00" value={bankSalaryInput} onChange={(event) => setBankSalaryInput(event.target.value)} /></label>
-          <label>Наличными, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onChange={(event) => setCashInput(event.target.value)} /><small className="muted">Можно вносить частями. Остаток пересчитается автоматически.</small></label>
+          <label>Наличными, первая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onChange={(event) => setCashInput(event.target.value)} /></label>
+          <label>Наличными, вторая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashSecondInput} onChange={(event) => setCashSecondInput(event.target.value)} /><small className="muted">Укажи обе фактически полученные суммы. Если второй выплаты ещё не было, оставь 0,00. Долг пересчитывается по их общей сумме.</small></label>
           <button className="primary-button" onClick={submitPayments}>Сохранить выплаты</button>
           {paymentError && <p className="error">{paymentError}</p>}
         </section>

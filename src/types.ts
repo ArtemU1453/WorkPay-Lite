@@ -54,6 +54,8 @@ export interface MonthlyPayment {
   bankSalaryCents: number;
   vacationCardCents?: number;
   cashCents: number;
+  /** Individual cash instalments; cashCents remains the backward-compatible total. */
+  cashPaymentsCents?: number[];
   bonusCents: number;
   updatedAt: string;
 }
