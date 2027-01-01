@@ -250,7 +250,7 @@ function App() {
         <section className="settings-card payment-card">
           <div className="payment-line"><div><strong>Аванс на карту</strong><span>Первая выплата</span></div><b>{formatMoney(advancePaid)}</b></div>
           <div className="payment-line"><div><strong>Основная часть на карту</strong><span>Окончательная выплата</span></div><b>{formatMoney(bankPaid)}</b></div>
-          <div className="payment-line"><div><strong>Отпускные на карту</strong><span>Включены в общий заработок</span></div><b>{formatMoney(vacationPaid)}</b></div>
+          <div className="payment-line"><div><strong>Отпускные</strong><span>Включены в общий заработок</span></div><b>{formatMoney(vacationPaid)}</b></div>
           <div className="payment-line"><div><strong>Наличными</strong><span>Фактически получено</span></div><b>{formatMoney(cashPaid)}</b></div>
           <div className="payment-due"><span>Долг работодателя</span><strong>{formatMoney(cashDue)}</strong></div>
           <div className="payment-status"><span>Статус зарплаты</span><b className={cashDue === 0 && paymentEarned > 0 ? "paid" : "pending"}>{cashDue === 0 && paymentEarned > 0 ? "Оплачено" : paymentEarned > 0 ? `Не оплачено · долг ${formatMoney(cashDue)}` : "Ожидает начисления"}</b></div>
@@ -259,7 +259,7 @@ function App() {
           <div className="settings-title"><Banknote /><div><strong>Внести выплаты</strong><span>Укажи фактически полученные суммы</span></div></div>
           <label>Аванс на карту, Br<input inputMode="decimal" placeholder="0,00" value={advanceInput} onChange={(event) => setAdvanceInput(event.target.value)} /></label>
           <label>Основная часть на карту, Br<input inputMode="decimal" placeholder="0,00" value={bankSalaryInput} onChange={(event) => setBankSalaryInput(event.target.value)} /></label>
-          <label>Отпускные на карту, Br<input inputMode="decimal" placeholder="0,00" value={vacationCardInput} onChange={(event) => setVacationCardInput(event.target.value)} /><small className="muted">Отпускные добавляются к заработку за месяц и одновременно учитываются как выплата на карту.</small></label>
+          <label>Отпускные, Br<input inputMode="decimal" placeholder="0,00" value={vacationCardInput} onChange={(event) => setVacationCardInput(event.target.value)} /><small className="muted">Отпускные добавляются к заработку за месяц и одновременно учитываются как выплата на карту.</small></label>
           <label>Наличными, первая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onChange={(event) => setCashInput(event.target.value)} /></label>
           <label>Наличными, вторая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashSecondInput} onChange={(event) => setCashSecondInput(event.target.value)} /><small className="muted">Укажи обе фактически полученные суммы. Если второй выплаты ещё не было, оставь 0,00. Долг пересчитывается по их общей сумме.</small></label>
           <button className="primary-button" onClick={submitPayments}>Сохранить выплаты</button>
