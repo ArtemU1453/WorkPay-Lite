@@ -53,8 +53,8 @@ function App() {
 
   useEffect(() => {
     const record = monthlyWork.find((item) => item.month === selectedMonth);
-    setRegularHours(record ? `${Math.floor(record.regularMinutes / 60)}:${String(record.regularMinutes % 60).padStart(2, "0")}` : "");
-    setSpecialHours(record ? `${Math.floor(record.specialMinutes / 60)}:${String(record.specialMinutes % 60).padStart(2, "0")}` : "");
+    setRegularHours(record ? formatHoursInput(record.regularMinutes) : "");
+    setSpecialHours(record ? formatHoursInput(record.specialMinutes) : "");
     setError("");
     setSaved(false);
   }, [selectedMonth, monthlyWork]);
@@ -104,6 +104,8 @@ function App() {
     try {
       await saveMonthlyWork(next);
       setMonthlyWork((old) => [...old.filter((item) => item.month !== selectedMonth), next].sort((a, b) => b.month.localeCompare(a.month)));
+      setRegularHours(formatHoursInput(regular));
+      setSpecialHours(formatHoursInput(special));
       setError("");
       setSaved(true);
     } catch {
