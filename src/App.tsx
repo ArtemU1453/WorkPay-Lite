@@ -74,7 +74,6 @@ function App() {
   const monthRate = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
   const earned = record?.earningsCents ?? 0;
   const totalMinutes = record?.regularMinutes ?? 0;
-  const ordinaryMinutes = Math.max(0, totalMinutes - (record?.specialMinutes ?? 0));
   const years = [...new Set([...monthlyWork.map((item) => Number(item.month.slice(0, 4))), ...payments.map((item) => Number(item.month.slice(0, 4)))])].sort((a, b) => b - a);
   const currentMonth = monthKey(new Date());
   const currentYear = String(new Date().getFullYear());
