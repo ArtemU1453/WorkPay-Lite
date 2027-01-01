@@ -1,11 +1,10 @@
-const CACHE_NAME = "workpay-shell-v6";
+const CACHE_NAME = "workpay-lite-shell-v1";
 const BASE_URL = self.registration.scope;
 const APP_SHELL = [
   BASE_URL,
   new URL("index.html", BASE_URL).href,
   new URL("manifest.webmanifest", BASE_URL).href,
   new URL("icons/workpay.svg", BASE_URL).href,
-  new URL("icons/apple-touch-icon.png", BASE_URL).href,
 ];
 
 self.addEventListener("install", (event) => {
@@ -18,7 +17,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("workpay-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("workpay-lite-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
