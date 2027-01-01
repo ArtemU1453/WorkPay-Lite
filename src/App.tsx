@@ -4,15 +4,15 @@ import {
   Clock3, House, Settings2, Wallet, X, Pencil, Trash2, Download, ShieldCheck,
   CalendarCheck, RotateCcw, Banknote, Plane,
 } from "lucide-react";
-import type { DayOverride, DayType, MonthlyPayment, PayRate, Vacation, WorkDay } from "./types";
+import type { DayOverride, DayType, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
 import {
   calculateEarningsCents, durationMinutes, formatDuration, formatMoney,
-  hourlyRateCents, monthLabel, parseMoneyToCents, rateForDate,
+  hourlyRateCents, monthLabel, parseMoneyToCents, parseHoursToMinutes, rateForDate,
 } from "./calculations";
 import {
   deleteDayOverride, deleteWorkDay, loadDayOverrides, loadRates, loadWorkDays,
   exportBackup, restoreBackup, saveDayOverride, saveRate, saveWorkDay,
-  requestPersistentStorage, hasSafetySnapshot, restoreLatestSafetySnapshot, loadPayments, savePayment, loadVacations, saveVacation, deleteVacation,
+  requestPersistentStorage, hasSafetySnapshot, restoreLatestSafetySnapshot, loadPayments, savePayment, loadVacations, saveVacation, deleteVacation, loadMonthlyWork, saveMonthlyWork,
 } from "./storage";
 import { createDayOverride, getEffectiveDay, getProductionDay, CALENDAR_SOURCES } from "./productionCalendar";
 
@@ -46,6 +46,11 @@ function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [rates, setRates] = useState<PayRate[]>([]);
   const [days, setDays] = useState<WorkDay[]>([]);
+  const [monthlyWork, setMonthlyWork] = useState<MonthlyWork[]>([]);
+  const [regularHoursInput, setRegularHoursInput] = useState("");
+  const [specialHoursInput, setSpecialHoursInput] = useState("");
+  const [monthlyWorkError, setMonthlyWorkError] = useState("");
+  const [monthlyWorkSaved, setMonthlyWorkSaved] = useState(false);
   const [overrides, setOverrides] = useState<DayOverride[]>([]);
   const [payments, setPayments] = useState<MonthlyPayment[]>([]);
   const [vacations, setVacations] = useState<Vacation[]>([]);
@@ -89,8 +94,8 @@ function App() {
   const [sheetDrag, setSheetDrag] = useState({ offset: 0, active: false });
 
   useEffect(() => {
-    Promise.all([loadRates(), loadWorkDays(), loadDayOverrides(), loadPayments(), loadVacations()]).then(async ([r, d, o, p, v]) => {
-      setRates(r); setDays(d); setOverrides(o); setPayments(p); setVacations(v);
+    Promise.all([loadRates(), loadWorkDays(), loadDayOverrides(), loadPayments(), loadVacations(), loadMonthlyWork()]).then(async ([r, d, o, p, v, mw]) => {
+      setRates(r); setDays(d); setOverrides(o); setPayments(p); setVacations(v); setMonthlyWork(mw);
       const latest = [...r].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
       if (latest) {
         setWorkRate((latest.workdayRateCents / 100).toFixed(2));
@@ -106,19 +111,29 @@ function App() {
   const homeMonth = new Date(new Date().getFullYear(), new Date().getMonth() + homeMonthOffset, 1);
   const homeMonthDays = days.filter((d) => d.date.startsWith(monthKey(homeMonth)));
   const homeVacationDays = vacations.flatMap((v) => v.days).filter((d) => d.date.startsWith(monthKey(homeMonth)));
-  const homeMonthCents = homeMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + homeVacationDays.reduce((sum,d)=>sum+d.earningsCents,0);
-  const homeMonthMinutes = homeMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + homeVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
+  const homeMonthCents = homeMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + homeVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + homeMonthMonthlyCents;
+  const homeMonthMinutes = homeMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + homeVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0) + homeMonthMonthlyMinutes;
+  const homeMonthRecord = monthlyWork.find((item) => item.month === monthKey(homeMonth));
+  const homeMonthMonthlyMinutes = (homeMonthRecord?.regularMinutes ?? 0) + (homeMonthRecord?.specialMinutes ?? 0);
+  const homeMonthMonthlyCents = homeMonthRecord?.earningsCents ?? 0;
   const homeMonthLabel = monthLabel(homeMonth);
   const currentMonthDays = days.filter((d) => d.date.startsWith(monthKey(month)));
   const currentVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(monthKey(month)));
   const totalMonthCents = currentMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + currentVacationDays.reduce((sum,d)=>sum+d.earningsCents,0);
   const totalMonthMinutes = currentMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + currentVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
-  const totalAllCents = days.reduce((sum, d) => sum + d.earningsCents, 0) + vacations.reduce((sum,v)=>sum+v.days.reduce((n,d)=>n+d.earningsCents,0),0) + payments.reduce((sum,p)=>sum+(p.bonusCents??0),0);
+  const totalAllCents = days.reduce((sum, d) => sum + d.earningsCents, 0) + monthlyWork.reduce((sum, item) => sum + item.earningsCents, 0) + vacations.reduce((sum,v)=>sum+v.days.reduce((n,d)=>n+d.earningsCents,0),0) + payments.reduce((sum,p)=>sum+(p.bonusCents??0),0);
   const selectedProductionDay = selectedDate ? getProductionDay(selectedDate) : null;
   const selectedEffectiveDay = selectedDate ? getEffectiveDay(selectedDate, overrides) : null;
   const selectedOverride = selectedDate ? overrides.find((item) => item.date === selectedDate) : undefined;
   const selectedWorkDay = selectedDate ? days.find((item) => item.date === selectedDate) : undefined;
   const dialogOpen = editorOpen || Boolean(selectedDate && selectedEffectiveDay && selectedProductionDay);
+
+  useEffect(() => {
+    const record = monthlyWork.find((item) => item.month === monthKey(homeMonth));
+    setRegularHoursInput(record ? (record.regularMinutes / 60).toString() : "");
+    setSpecialHoursInput(record ? (record.specialMinutes / 60).toString() : "");
+    setMonthlyWorkError(""); setMonthlyWorkSaved(false);
+  }, [homeMonthOffset, monthlyWork]);
 
   useEffect(() => {
     if (!dialogOpen) return;
@@ -268,6 +283,20 @@ function App() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось сохранить смену.");
     }
+  }
+
+  async function submitMonthlyWork() {
+    const regularMinutes = parseHoursToMinutes(regularHoursInput || "0");
+    const specialMinutes = parseHoursToMinutes(specialHoursInput || "0");
+    if (regularMinutes === null || specialMinutes === null) { setMonthlyWorkError("Введи количество часов числом, например 168 или 12,5."); return; }
+    const key = monthKey(homeMonth);
+    const lastDay = new Date(homeMonth.getFullYear(), homeMonth.getMonth() + 1, 0);
+    const lastDate = `${lastDay.getFullYear()}-${String(lastDay.getMonth()+1).padStart(2,"0")}-${String(lastDay.getDate()).padStart(2,"0")}`;
+    const rate = rateForDate(rates, lastDate);
+    if (!rate) { setMonthlyWorkError("Для выбранного месяца не настроен тариф."); return; }
+    const record: MonthlyWork = { month:key, regularMinutes, specialMinutes, regularRateCents:rate.workdayRateCents, specialRateCents:rate.specialRateCents, earningsCents:calculateEarningsCents(regularMinutes,rate.workdayRateCents)+calculateEarningsCents(specialMinutes,rate.specialRateCents), updatedAt:new Date().toISOString() };
+    try { await saveMonthlyWork(record); setMonthlyWork((old)=>[...old.filter((item)=>item.month!==key),record].sort((x,y)=>x.month.localeCompare(y.month))); setMonthlyWorkError(""); setMonthlyWorkSaved(true); }
+    catch { setMonthlyWorkError("Не удалось сохранить месячные часы."); }
   }
 
   async function submitVacation() {
@@ -434,10 +463,10 @@ function App() {
             <button className={homeMonthOffset === -1 ? "selected" : ""} onClick={() => setHomeMonthOffset(-1)}>Прошлый</button>
           </div>
           <div className="eyebrow home-month-label">{homeMonthLabel}</div>
-          <section className="hero-card"><div className="hero-top"><span>Начислено за {homeMonthOffset === 0 ? "текущий" : "прошлый"} месяц</span><Wallet size={19}/></div><div className="hero-amount">{formatMoney(homeMonthCents)}</div><div className="hero-foot"><span>{formatDuration(homeMonthMinutes)} · смены и отпуск</span><span>{homeMonthDays.length} смен · {homeVacationDays.length} отпускных дней</span></div></section>
+          <section className="hero-card"><div className="hero-top"><span>Начислено за {homeMonthOffset === 0 ? "текущий" : "прошлый"} месяц</span><Wallet size={19}/></div><div className="hero-amount">{formatMoney(homeMonthCents)}</div><div className="hero-foot"><span>{formatDuration(homeMonthMinutes)} · рабочее время и отпуск</span><span>{homeMonthRecord ? "Месячный учёт внесён" : "Часы ещё не внесены"}</span></div></section>
           <div className="section-heading"><h2>Быстрый обзор</h2><span>{homeMonthOffset === 0 ? "Текущий месяц" : "Прошлый месяц"}</span></div>
-          <div className="metric-grid"><div className="metric-card"><Clock3/><span>Рабочее время</span><strong>{formatDuration(homeMonthMinutes)}</strong></div><div className="metric-card"><CalendarDays/><span>Рабочие дни</span><strong>{homeMonthDays.length+homeVacationDays.length}</strong></div></div>
-          <button className="primary-button add-main" onClick={() => openNew()}><CirclePlus size={19}/> Добавить рабочий день</button>
+          <div className="metric-grid"><div className="metric-card"><Clock3/><span>Обычные часы</span><strong>{formatDuration(homeMonthRecord?.regularMinutes ?? 0)}</strong></div><div className="metric-card"><CalendarDays/><span>Выходные и праздники</span><strong>{formatDuration(homeMonthRecord?.specialMinutes ?? 0)}</strong></div></div>
+          <section className="settings-card monthly-hours-card"><div className="settings-title"><Clock3/><div><strong>Рабочее время за месяц</strong><span>Внеси итоговые часы в конце месяца</span></div></div><div className="form-grid"><label>Обычные рабочие часы<input inputMode="decimal" placeholder="Например, 168" value={regularHoursInput} onChange={(e)=>setRegularHoursInput(e.target.value)}/></label><label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 12" value={specialHoursInput} onChange={(e)=>setSpecialHoursInput(e.target.value)}/></label></div><p className="muted">Для выходных и праздничных часов применяется единый специальный тариф. Начисление пересчитывается после сохранения.</p><button className="primary-button" onClick={submitMonthlyWork}>Сохранить часы за месяц</button>{monthlyWorkSaved&&<p className="backup-status">Часы за месяц сохранены. Начисление обновлено.</p>}{monthlyWorkError&&<p className="error">{monthlyWorkError}</p>}</section>
           <section className={`settings-card vacation-card${vacationPanelOpen ? " is-open" : ""}`}>
             <button className="vacation-panel-trigger" aria-expanded={vacationPanelOpen} aria-controls="home-vacation-panel" onClick={()=>setVacationPanelOpen((open)=>!open)}>
               <span className="settings-title"><Plane/><span><strong>Отпуск</strong><small>8 часов за каждый рабочий день</small></span></span>
@@ -451,8 +480,7 @@ function App() {
               {vacations.map((v)=><VacationRow key={v.id} vacation={v} onDelete={()=>removeVacation(v.id)}/>)}
             </div>}
           </section>
-          <div className="section-heading"><h2>Последние смены</h2><button className="text-button" onClick={() => setTab("timesheet")}>Все смены</button></div>
-          <div className="shift-list">{days.slice(0, 3).map((d) => <ShiftRow key={d.id} day={d} onClick={() => openEdit(d)}/>)}{days.length === 0 && <EmptyState text="Пока нет рабочих смен. Добавь первую запись."/>}</div>
+          <div className="section-heading"><h2>Учёт времени</h2><span>По итогам месяца</span></div>
           <div className="privacy-note"><ShieldCheck size={16}/> Данные хранятся на этом устройстве</div>
         </>}
         {tab === "timesheet" && <>
@@ -467,7 +495,7 @@ function App() {
         
         {tab === "payment" && (() => {
           const key = monthKey(paymentMonth);
-          const salaryEarned = days.filter((d) => d.date.startsWith(key)).reduce((sum, d) => sum + d.earningsCents, 0);
+          const salaryEarned = days.filter((d) => d.date.startsWith(key)).reduce((sum, d) => sum + d.earningsCents, 0) + (monthlyWork.find((item)=>item.month===key)?.earningsCents ?? 0);
           const vacationEarned = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(key)).reduce((sum,d)=>sum+d.earningsCents,0);
           const earned = salaryEarned + vacationEarned;
           const current = payments.find((p) => p.month === key);
@@ -522,8 +550,9 @@ function App() {
             const rows = days.filter((d) => d.date.startsWith(selectedStatsMonth)).sort((a,b)=>b.date.localeCompare(a.date));
             const monthVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(selectedStatsMonth));
             const monthBonus = payments.find((p) => p.month === selectedStatsMonth)?.bonusCents ?? 0;
-            const cents = rows.reduce((sum,d)=>sum+d.earningsCents,0) + monthVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + monthBonus;
-            const minutes = rows.reduce((sum,d)=>sum+d.durationMinutes,0) + monthVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
+            const monthlyRecord = monthlyWork.find((item)=>item.month===selectedStatsMonth);
+            const cents = rows.reduce((sum,d)=>sum+d.earningsCents,0) + (monthlyRecord?.earningsCents ?? 0) + monthVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + monthBonus;
+            const minutes = rows.reduce((sum,d)=>sum+d.durationMinutes,0) + (monthlyRecord?.regularMinutes ?? 0) + (monthlyRecord?.specialMinutes ?? 0) + monthVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
             const label = monthLabel(dateObject(selectedStatsMonth + "-15"));
             return <>
               <button className="stats-back" onClick={()=>setSelectedStatsMonth(null)}><ChevronLeft size={17}/> Все годы</button>
@@ -550,15 +579,16 @@ function App() {
                 <strong>{formatMoney(totalAllCents)}</strong>
               </div>
             </section>
-            <div className="section-heading"><h2>По годам</h2><span>{new Set([...days.map(d=>d.date.slice(0,4)),...vacations.flatMap(v=>v.days.map(d=>d.date.slice(0,4))),...payments.map(p=>p.month.slice(0,4))]).size} лет</span></div>
-            <div className="stats-list">{Array.from(new Set([...days.map((d)=>Number(d.date.slice(0,4))),...vacations.flatMap(v=>v.days.map(d=>Number(d.date.slice(0,4)))),...payments.map((p)=>Number(p.month.slice(0,4)))])).sort((a,b)=>b-a).map((year)=>{
+            <div className="section-heading"><h2>По годам</h2><span>{new Set([...days.map(d=>d.date.slice(0,4)),...monthlyWork.map(item=>item.month.slice(0,4)),...vacations.flatMap(v=>v.days.map(d=>d.date.slice(0,4))),...payments.map(p=>p.month.slice(0,4))]).size} лет</span></div>
+            <div className="stats-list">{Array.from(new Set([...days.map((d)=>Number(d.date.slice(0,4))),...monthlyWork.map((item)=>Number(item.month.slice(0,4))),...vacations.flatMap(v=>v.days.map(d=>Number(d.date.slice(0,4)))),...payments.map((p)=>Number(p.month.slice(0,4)))])).sort((a,b)=>b-a).map((year)=>{
               const yearRows=days.filter((d)=>d.date.startsWith(String(year)));
               const yearVacationDays=vacations.flatMap(v=>v.days).filter(d=>d.date.startsWith(String(year)));
-              const yearCents=yearRows.reduce((sum,d)=>sum+d.earningsCents,0)+yearVacationDays.reduce((sum,d)=>sum+d.earningsCents,0)+payments.filter((p)=>p.month.startsWith(String(year))).reduce((sum,p)=>sum+(p.bonusCents??0),0);
-              const yearMinutes=yearRows.reduce((sum,d)=>sum+d.durationMinutes,0)+yearVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
+              const yearMonthly=monthlyWork.filter((item)=>item.month.startsWith(String(year)));
+              const yearCents=yearRows.reduce((sum,d)=>sum+d.earningsCents,0)+yearMonthly.reduce((sum,item)=>sum+item.earningsCents,0)+yearVacationDays.reduce((sum,d)=>sum+d.earningsCents,0)+payments.filter((p)=>p.month.startsWith(String(year))).reduce((sum,p)=>sum+(p.bonusCents??0),0);
+              const yearMinutes=yearRows.reduce((sum,d)=>sum+d.durationMinutes,0)+yearMonthly.reduce((sum,item)=>sum+item.regularMinutes+item.specialMinutes,0)+yearVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
               const isExpanded=expandedStatsYear===year;
               const yearPayments=payments.filter((p)=>p.month.startsWith(String(year)));
-              const monthKeys=Array.from(new Set([...yearRows.map((d)=>d.date.slice(0,7)),...yearVacationDays.map((d)=>d.date.slice(0,7)),...yearPayments.map((p)=>p.month)])).sort().reverse();
+              const monthKeys=Array.from(new Set([...yearRows.map((d)=>d.date.slice(0,7)),...yearMonthly.map((item)=>item.month),...yearVacationDays.map((d)=>d.date.slice(0,7)),...yearPayments.map((p)=>p.month)])).sort().reverse();
               return <section className="stats-year" key={year}>
                 <button className="stats-row stats-year-row" aria-expanded={isExpanded} onClick={()=>setExpandedStatsYear(isExpanded?null:year)}>
                   <div><strong>{year}</strong><span>{formatDuration(yearMinutes)} · {yearRows.length} смен · {yearVacationDays.length} отпускных дней</span></div>
@@ -567,15 +597,16 @@ function App() {
                 {isExpanded&&<div className="stats-month-list">{monthKeys.map((key)=>{
                   const rows=yearRows.filter((d)=>d.date.startsWith(key));
                   const vacationRows=yearVacationDays.filter((d)=>d.date.startsWith(key));
-                  const cents=rows.reduce((sum,d)=>sum+d.earningsCents,0)+vacationRows.reduce((sum,d)=>sum+d.earningsCents,0)+(payments.find((p)=>p.month===key)?.bonusCents??0);
-                  const minutes=rows.reduce((sum,d)=>sum+d.durationMinutes,0)+vacationRows.reduce((sum,d)=>sum+d.durationMinutes,0);
+                  const cents=rows.reduce((sum,d)=>sum+d.earningsCents,0)+(yearMonthly.find((item)=>item.month===key)?.earningsCents??0)+vacationRows.reduce((sum,d)=>sum+d.earningsCents,0)+(payments.find((p)=>p.month===key)?.bonusCents??0);
+                  const monthlyItem=yearMonthly.find((item)=>item.month===key);
+                   const minutes=rows.reduce((sum,d)=>sum+d.durationMinutes,0)+(monthlyItem?.regularMinutes??0)+(monthlyItem?.specialMinutes??0)+vacationRows.reduce((sum,d)=>sum+d.durationMinutes,0);
                   return <button className="stats-row stats-month-row" key={key} onClick={()=>setSelectedStatsMonth(key)}>
                     <div><strong>{monthLabel(dateObject(key+"-15"))}</strong><span>{formatDuration(minutes)} · {rows.length} смен · {vacationRows.length} отпускных дней</span></div>
                     <b>{formatMoney(cents)}</b><ChevronRight className="stats-chevron"/>
                   </button>;
                 })}</div>}
               </section>;
-            })}{days.length===0&&vacations.length===0&&payments.every((p)=>(p.bonusCents??0)===0)&&<EmptyState text="Статистика появится после первой смены, отпуска или премии."/>}</div>
+            })}{days.length===0&&monthlyWork.length===0&&vacations.length===0&&payments.every((p)=>(p.bonusCents??0)===0)&&<EmptyState text="Статистика появится после первой смены, отпуска или премии."/>}</div>
           </>}
         </>}
         {tab === "settings" && <>
