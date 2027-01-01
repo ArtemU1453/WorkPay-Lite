@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateEarningsCents,
+  calculateMonthlyEarningsCents,
   durationMinutes,
   hourlyRateCents,
   parseMoneyToCents,
@@ -79,5 +80,22 @@ describe("parseHoursToMinutes", () => {
   });
   it.each(["", "-1", "1:60", "1,60", "745", "744:01", "abc", "8 ч"])("rejects invalid hours %s", (input) => {
     expect(parseHoursToMinutes(input)).toBeNull();
+  });
+});
+
+describe("calculateMonthlyEarningsCents", () => {
+  it("subtracts weekend hours from the total before applying the ordinary rate", () => {
+    // 223 h 15 min total, including 12 h 30 min at the special rate.
+    expect(calculateMonthlyEarningsCents(13395, 750, 1500, 2200)).toBe(
+      Math.round(12645 * 1500 / 60) + Math.round(750 * 2200 / 60),
+    );
+  });
+
+  it("rejects special hours greater than total hours", () => {
+    expect(() => calculateMonthlyEarningsCents(600, 601, 1500, 2200)).toThrow();
+  });
+
+  it("handles zero special hours", () => {
+    expect(calculateMonthlyEarningsCents(480, 0, 2500, 3000)).toBe(20000);
   });
 });

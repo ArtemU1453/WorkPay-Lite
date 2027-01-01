@@ -27,6 +27,11 @@ export function hourlyRateCents(rate: PayRate, dayType: DayType): number {
 export function calculateEarningsCents(minutes: number, hourlyCents: number): number {
   return Math.round((minutes * hourlyCents) / 60);
 }
+export function calculateMonthlyEarningsCents(totalMinutes: number, specialMinutes: number, workdayRateCents: number, specialRateCents: number): number {
+  if (specialMinutes > totalMinutes) throw new Error("Часы выходных и праздников не могут превышать общее количество часов.");
+  const ordinaryMinutes = totalMinutes - specialMinutes;
+  return calculateEarningsCents(ordinaryMinutes, workdayRateCents) + calculateEarningsCents(specialMinutes, specialRateCents);
+}
 export function formatMoney(cents: number): string {
   return new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100) + " Br";
 }
