@@ -334,7 +334,7 @@ function App() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `workpay-backup-${today()}.json`;
+      link.download = `workpay-lite-backup-${today()}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -420,13 +420,13 @@ function App() {
     { id: "stats" as const, label: "Статистика", icon: ChartNoAxesCombined },
     { id: "settings" as const, label: "Настройки", icon: Settings2 },
   ];
-  const activeTitle = nav.find((n) => n.id === tab)?.label ?? "WorkPay";
+  const activeTitle = nav.find((n) => n.id === tab)?.label ?? "WorkPay Lite";
 
-  if (!ready) return <main className="loading"><div className="brand-mark">W</div><span>Открываем WorkPay…</span>{error && <p className="error">{error}</p>}</main>;
+  if (!ready) return <main className="loading"><div className="brand-mark">W</div><span>Открываем WorkPay Lite…</span>{error && <p className="error">{error}</p>}</main>;
 
   return (
     <div className="app-shell">
-      <header className="topbar"><div className="brand"><div className="brand-mark">W</div><span>WorkPay</span></div><span className="topbar-context">{activeTitle}</span></header>
+      <header className="topbar"><div className="brand"><div className="brand-mark">W</div><span>WorkPay Lite</span></div><span className="topbar-context">{activeTitle}</span></header>
       <main className="content">
         {tab === "home" && <>
           <div className="home-month-switch" aria-label="Период начислений">
@@ -517,7 +517,7 @@ function App() {
           </>;
         })()}
         {tab === "stats" && <>
-          <div className="eyebrow">Вся история WorkPay</div><h1 className="page-title">Статистика</h1>
+          <div className="eyebrow">Вся история WorkPay Lite</div><h1 className="page-title">Статистика</h1>
           {selectedStatsMonth ? (() => {
             const rows = days.filter((d) => d.date.startsWith(selectedStatsMonth)).sort((a,b)=>b.date.localeCompare(a.date));
             const monthVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(selectedStatsMonth));
@@ -579,7 +579,7 @@ function App() {
           </>}
         </>}
         {tab === "settings" && <>
-          <div className="eyebrow">WorkPay</div><h1 className="page-title">Настройки</h1>
+          <div className="eyebrow">WorkPay Lite</div><h1 className="page-title">Настройки</h1>
           <section className="settings-card"><div className="settings-title"><Wallet/><div><strong>Почасовые тарифы</strong><span>BYN · Br за час</span></div></div>
             <label>Рабочие дни, Br/ч<input inputMode="decimal" value={workRate} onChange={(e) => setWorkRate(e.target.value)}/></label>
             <label>Выходные и праздники, Br/ч<input inputMode="decimal" value={specialRate} onChange={(e) => setSpecialRate(e.target.value)}/></label>
