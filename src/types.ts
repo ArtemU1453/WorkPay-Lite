@@ -9,6 +9,16 @@ export interface PayRate {
   createdAt: string;
 }
 
+export interface MonthlyWork {
+  month: string;
+  regularMinutes: number;
+  specialMinutes: number;
+  regularRateCents: number;
+  specialRateCents: number;
+  earningsCents: number;
+  updatedAt: string;
+}
+
 export interface WorkDay {
   id: string;
   date: string;
