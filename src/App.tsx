@@ -38,7 +38,8 @@ function App() {
   useEffect(() => {
     Promise.all([loadRates(), loadMonthlyWork(), loadPayments(), requestPersistentStorage()]).then(([loadedRates, loadedWork, loadedPayments, persistent]) => {
       setRates(loadedRates);
-      setMonthlyWork(loadedWork);\n      setPayments(loadedPayments);
+      setMonthlyWork(loadedWork);
+      setPayments(loadedPayments);
       setPersistentStorage(persistent);
       const latest = [...loadedRates].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
       if (latest) {
