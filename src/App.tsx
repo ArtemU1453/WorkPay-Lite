@@ -257,7 +257,7 @@ function App() {
                 <div><strong>{year}</strong><span>{formatDuration(yearMinutes(year))} · {rows.length} месяцев</span></div><b>{formatMoney(yearTotal(year))}</b><ChevronRight className={expanded ? "stats-chevron expanded" : "stats-chevron"} />
               </button>
               {expanded && <div className="stats-month-list">{rows.map((item) => <button className="stats-row stats-month-row" key={item.month} onClick={() => { setSelectedMonth(item.month); setTab("home"); }}>
-                <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes + item.specialMinutes)} · {item.regularMinutes / 60} ч + {item.specialMinutes / 60} ч</span></div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
+                <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes + item.specialMinutes)} · {formatDuration(item.regularMinutes)} обычных + {formatDuration(item.specialMinutes)} выходных</span></div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
               </button>)}</div>}
             </section>;
           })}
