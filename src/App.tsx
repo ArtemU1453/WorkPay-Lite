@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Banknote, ChartNoAxesCombined, ChevronLeft, ChevronRight, Clock3, House, Settings2, Wallet } from "lucide-react";
 import type { MonthlyPayment, MonthlyWork, PayRate } from "./types";
-import { formatDuration, formatMoney, monthLabel, parseHoursToMinutes, parseMoneyToCents, rateForDate } from "./calculations";
+import { calculateMonthlyEarningsCents, formatDuration, formatMoney, monthLabel, parseHoursToMinutes, parseMoneyToCents, rateForDate } from "./calculations";
 import { loadMonthlyWork, loadPayments, loadRates, requestPersistentStorage, saveMonthlyWork, savePayment, saveRate } from "./storage";
 
 type Tab = "home" | "payment" | "stats" | "settings";
@@ -73,7 +73,8 @@ function App() {
   const monthDate = dateForMonth(selectedMonth);
   const monthRate = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
   const earned = record?.earningsCents ?? 0;
-  const totalMinutes = (record?.regularMinutes ?? 0) + (record?.specialMinutes ?? 0);
+  const totalMinutes = record?.regularMinutes ?? 0;
+  const ordinaryMinutes = Math.max(0, totalMinutes - (record?.specialMinutes ?? 0));
   const years = [...new Set([...monthlyWork.map((item) => Number(item.month.slice(0, 4))), ...payments.map((item) => Number(item.month.slice(0, 4)))])].sort((a, b) => b - a);
   const currentMonth = monthKey(new Date());
   const currentYear = String(new Date().getFullYear());
@@ -87,20 +88,23 @@ function App() {
       setError("Вводи часы и минуты через двоеточие, точку или запятую: 168:14, 168.14 или 168,14.");
       return;
     }
+    if (special > regular) {
+      setError("Выходные и праздничные часы не могут превышать общее количество рабочих часов.");
+      return;
+    }
     const applicable = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
     if (!applicable) {
       setError("Сначала укажи почасовые тарифы в настройках.");
       return;
     }
-    const regularCents = Math.round(regular * applicable.workdayRateCents / 60);
-    const specialCents = Math.round(special * applicable.specialRateCents / 60);
+    const earningsCents = calculateMonthlyEarningsCents(regular, special, applicable.workdayRateCents, applicable.specialRateCents);
     const next: MonthlyWork = {
       month: selectedMonth,
       regularMinutes: regular,
       specialMinutes: special,
       regularRateCents: applicable.workdayRateCents,
       specialRateCents: applicable.specialRateCents,
-      earningsCents: regularCents + specialCents,
+      earningsCents,
       updatedAt: new Date().toISOString(),
     };
     try {
@@ -212,7 +216,7 @@ function App() {
             <label>Общее количество рабочих часов<input inputMode="decimal" placeholder="Например, 168:14 / 168.14 / 168,14" value={regularHours} onChange={(event) => setRegularHours(event.target.value)} /></label>
             <label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 23:25 / 23.25 / 23,25" value={specialHours} onChange={(event) => setSpecialHours(event.target.value)} /></label>
           </div>
-          <p className="muted">Обычные часы и часы выходных/праздников рассчитываются по разным тарифам.</p>
+          <p className="muted">Выходные и праздничные часы входят в общее количество. Они вычитаются из него и оплачиваются по отдельному тарифу.</p>
           <button className="primary-button" onClick={saveHours}>Рассчитать и сохранить</button>
           {saved && <p className="backup-status">Расчёт сохранён. История обновлена.</p>}
           {error && <p className="error">{error}</p>}
@@ -270,7 +274,7 @@ function App() {
                 <div><strong>{year}</strong><span>{formatDuration(yearMinutes(year))} · {rows.length} месяцев</span></div><b>{formatMoney(yearTotal(year))}</b><ChevronRight className={expanded ? "stats-chevron expanded" : "stats-chevron"} />
               </button>
               {expanded && <div className="stats-month-list">{rows.map((item) => <button className="stats-row stats-month-row" key={item.month} onClick={() => { setSelectedMonth(item.month); setTab("home"); }}>
-                <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes + item.specialMinutes)} · {formatDuration(item.regularMinutes)} обычных + {formatDuration(item.specialMinutes)} выходных</span></div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
+                <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes)} всего · {formatDuration(Math.max(0, item.regularMinutes - item.specialMinutes))} обычных + {formatDuration(item.specialMinutes)} выходных</span></div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
               </button>)}</div>}
             </section>;
           })}
