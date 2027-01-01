@@ -1,7 +1,7 @@
 import type { DayOverride, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
 
 const DB_NAME = "workpay-local";
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 const STORE_NAMES = ["rates", "workDays", "dayOverrides", "backups", "payments", "vacations", "monthlyWork"] as const;
 
 export interface WorkPayBackup {
@@ -193,7 +193,7 @@ export function validateBackup(value: unknown): value is WorkPayBackup {
     });
   });
   const validPayments = payments.every((p) => isRecord(p) && /^\d{4}-\d{2}$/.test(String(p.month)) && isNonNegativeSafeInteger(p.advanceCents) && isNonNegativeSafeInteger(p.bankSalaryCents) && (p.vacationCardCents === undefined || isNonNegativeSafeInteger(p.vacationCardCents)) && isNonNegativeSafeInteger(p.cashCents) && isNonNegativeSafeInteger(p.bonusCents) && isIsoTimestamp(p.updatedAt));
-  const validMonthlyWork = monthlyWork.every((item) => isRecord(item) && /^\\d{4}-\\d{2}$/.test(String(item.month)) && isNonNegativeSafeInteger(item.regularMinutes) && isNonNegativeSafeInteger(item.specialMinutes) && isNonNegativeSafeInteger(item.regularRateCents) && isNonNegativeSafeInteger(item.specialRateCents) && isNonNegativeSafeInteger(item.earningsCents) && isIsoTimestamp(item.updatedAt) && item.earningsCents === Math.round(item.regularMinutes * item.regularRateCents / 60) + Math.round(item.specialMinutes * item.specialRateCents / 60));
+  const validMonthlyWork = monthlyWork.every((item) => isRecord(item) && /^\d{4}-\d{2}$/.test(String(item.month)) && isNonNegativeSafeInteger(item.regularMinutes) && isNonNegativeSafeInteger(item.specialMinutes) && isNonNegativeSafeInteger(item.regularRateCents) && isNonNegativeSafeInteger(item.specialRateCents) && isNonNegativeSafeInteger(item.earningsCents) && isIsoTimestamp(item.updatedAt) && item.earningsCents === Math.round(item.regularMinutes * item.regularRateCents / 60) + Math.round(item.specialMinutes * item.specialRateCents / 60));
   if (!validRates || !validDays || !validOverrides || !validPayments || !validVacations || !validMonthlyWork) return false;
   const rateIds = rates.map((r) => (r as PayRate).id);
   const rateDates = rates.map((r) => (r as PayRate).effectiveFrom);
