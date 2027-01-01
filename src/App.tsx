@@ -233,7 +233,7 @@ function App() {
           <div className="payment-line"><div><strong>Аванс на карту</strong><span>Первая выплата</span></div><b>{formatMoney(advancePaid)}</b></div>
           <div className="payment-line"><div><strong>Основная часть на карту</strong><span>Окончательная выплата</span></div><b>{formatMoney(bankPaid)}</b></div>
           <div className="payment-line"><div><strong>Наличными</strong><span>Фактически получено</span></div><b>{formatMoney(cashPaid)}</b></div>
-          <div className="payment-due"><span>Осталось получить наличными</span><strong>{formatMoney(cashDue)}</strong></div>
+          <div className="payment-due"><span>Долг работодателя</span><strong>{formatMoney(cashDue)}</strong></div>
           <div className="payment-status"><span>Статус зарплаты</span><b className={cashDue === 0 && paymentEarned > 0 ? "paid" : "pending"}>{cashDue === 0 && paymentEarned > 0 ? "Оплачено" : paymentEarned > 0 ? `Не оплачено · долг ${formatMoney(cashDue)}` : "Ожидает начисления"}</b></div>
         </section>
         <section className="settings-card">
