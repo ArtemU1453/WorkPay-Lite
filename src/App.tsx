@@ -80,7 +80,7 @@ function App() {
     const regular = parseHoursToMinutes(regularHours);
     const special = parseHoursToMinutes(specialHours || "0");
     if (regular === null || special === null) {
-      setError("Введи часы и минуты в формате ЧЧ:ММ, например 168:14 или 23:25. Десятичный формат тоже поддерживается.");
+      setError("Вводи часы и минуты через двоеточие, точку или запятую: 168:14, 168.14 или 168,14.");
       return;
     }
     const applicable = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
@@ -197,8 +197,8 @@ function App() {
         <section className="settings-card monthly-hours-card">
           <div className="settings-title"><Clock3 /><div><strong>Расчёт за месяц</strong><span>Введи часы, чтобы получить сумму начисления</span></div></div>
           <div className="form-grid">
-            <label>Общее количество рабочих часов<input inputMode="decimal" placeholder="Например, 168:14" value={regularHours} onChange={(event) => setRegularHours(event.target.value)} /></label>
-            <label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 23:25" value={specialHours} onChange={(event) => setSpecialHours(event.target.value)} /></label>
+            <label>Общее количество рабочих часов<input inputMode="decimal" placeholder="Например, 168:14 / 168.14 / 168,14" value={regularHours} onChange={(event) => setRegularHours(event.target.value)} /></label>
+            <label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 23:25 / 23.25 / 23,25" value={specialHours} onChange={(event) => setSpecialHours(event.target.value)} /></label>
           </div>
           <p className="muted">Обычные часы и часы выходных/праздников рассчитываются по разным тарифам.</p>
           <button className="primary-button" onClick={saveHours}>Рассчитать и сохранить</button>
