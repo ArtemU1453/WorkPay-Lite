@@ -556,8 +556,7 @@ function App() {
               <section className="hero-card compact"><span>Начислено за месяц</span><div className="hero-amount">{formatMoney(cents)}</div><span>{formatDuration(minutes)} · {monthlyRecord ? "месячный учёт" : `${rows.length} смен`} · {monthVacationDays.length} отпускных дней</span></section>
               <div className="stats-row bonus-stats-row"><div><strong>Премия</strong><span>Отдельно от начислений за смены</span></div><b>{formatMoney(monthBonus)}</b></div>
               <div className="section-heading"><h2>Учёт месяца и отпуск</h2><span>{monthlyRecord ? "Внесён" : "Нет записи"}</span></div>
-              <div className="shift-list">{rows.map((d)=><ShiftRow key={d.id} day={d} onClick={()=>openEdit(d)}/>)}{vacations.filter((v)=>v.days.some((d)=>d.date.startsWith(selectedStatsMonth))).map((v)=><VacationRow key={v.id} vacation={v} onDelete={()=>removeVacation(v.id)}/>) }
-                {rows.length===0&&monthVacationDays.length===0&&<EmptyState text="В этом месяце смен и отпусков нет."/>}</div>
+              <div className="shift-list">{monthlyRecord&&<div className="stats-row"><div><strong>Обычные часы</strong><span>{formatDuration(monthlyRecord.regularMinutes)}</span></div><b>{formatMoney(calculateEarningsCents(monthlyRecord.regularMinutes,monthlyRecord.regularRateCents))}</b></div>}{monthlyRecord&&<div className="stats-row"><div><strong>Выходные и праздники</strong><span>{formatDuration(monthlyRecord.specialMinutes)}</span></div><b>{formatMoney(calculateEarningsCents(monthlyRecord.specialMinutes,monthlyRecord.specialRateCents))}</b></div>}{rows.map((d)=><ShiftRow key={d.id} day={d} onClick={()=>openEdit(d)}/>)}{vacations.filter((v)=>v.days.some((d)=>d.date.startsWith(selectedStatsMonth))).map((v)=><VacationRow key={v.id} vacation={v} onDelete={()=>removeVacation(v.id)}/>)}{!monthlyRecord&&rows.length===0&&monthVacationDays.length===0&&<EmptyState text="В этом месяце нет записей."/>}</div>
             </>;
           })() : <>
             <section className="stats-overview" aria-label="Начисления за разные периоды">
@@ -601,7 +600,7 @@ function App() {
                   </button>;
                 })}</div>}
               </section>;
-            })}{days.length===0&&monthlyWork.length===0&&vacations.length===0&&payments.every((p)=>(p.bonusCents??0)===0)&&<EmptyState text="Статистика появится после первой смены, отпуска или премии."/>}</div>
+            })}{days.length===0&&monthlyWork.length===0&&vacations.length===0&&payments.every((p)=>(p.bonusCents??0)===0)&&<EmptyState text="Статистика появится после внесения часов, отпуска или премии."/>}</div>
           </>}
         </>}
         {tab === "settings" && <>
@@ -618,7 +617,7 @@ function App() {
             <div className="calendar-source-row"><span>2027</span><a href={CALENDAR_SOURCES[2027]} target="_blank" rel="noreferrer">Источник календаря <Download size={13}/></a></div>
           </section>
           <section className="settings-card"><div className="settings-title"><Download/><div><strong>Резервная копия</strong><span>Экспорт и восстановление данных</span></div></div>
-            <p className="muted">Сохраняется история тарифов, рабочие смены и личные корректировки календаря. Перед восстановлением текущая база автоматически сохраняется во внутреннюю резервную точку.</p>
+            <p className="muted">Сохраняется история тарифов, месячные часы, отпуск и личные корректировки календаря. Перед восстановлением текущая база автоматически сохраняется во внутреннюю резервную точку.</p>
             <p className="backup-status">{persistentStorage === true ? "Защита хранилища включена: браузер запросил сохранение данных от автоматической очистки." : persistentStorage === false ? "Браузер не предоставил постоянное хранилище. Регулярно экспортируй копию за пределы устройства." : "Постоянное хранилище этим браузером не поддерживается."}</p>
             <button className="primary-button" disabled={backupBusy} onClick={handleExportBackup}><Download size={16}/>{backupBusy?"Подготовка…":"Экспортировать резервную копию"}</button>
             <input ref={backupInputRef} className="file-input-hidden" type="file" accept="application/json,.json" onChange={handleImportBackup}/>
