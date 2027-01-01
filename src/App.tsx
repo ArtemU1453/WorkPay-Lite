@@ -79,7 +79,7 @@ function App() {
   const currentMonth = monthKey(new Date());
   const currentYear = String(new Date().getFullYear());
   const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0) + payments.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.bonusCents, 0);
-  const yearMinutes = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.regularMinutes + item.specialMinutes, 0);
+  const yearMinutes = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.regularMinutes, 0);
 
   async function saveHours() {
     const regular = parseHoursToMinutes(regularHours);
