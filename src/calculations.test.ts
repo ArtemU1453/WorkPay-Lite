@@ -4,6 +4,7 @@ import {
   durationMinutes,
   hourlyRateCents,
   parseMoneyToCents,
+  parseHoursToMinutes,
   rateForDate,
 } from "./calculations";
 import type { PayRate } from "./types";
@@ -70,4 +71,13 @@ describe("parseMoneyToCents", () => {
     "rejects invalid amount %s",
     (input) => expect(parseMoneyToCents(input)).toBeNull(),
   );
+});
+
+describe("parseHoursToMinutes", () => {
+  it.each([["160",9600],["160,5",9630],["160.25",9615],["0",0],["744",44640]])("parses %s hours", (input, expected) => {
+    expect(parseHoursToMinutes(input)).toBe(expected);
+  });
+  it.each(["", "-1", "1.234", "745", "abc", "8 ч"])("rejects invalid hours %s", (input) => {
+    expect(parseHoursToMinutes(input)).toBeNull();
+  });
 });
