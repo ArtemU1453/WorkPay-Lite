@@ -1,6 +1,6 @@
 import type { DayOverride, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
 
-const DB_NAME = "workpay-local";
+const DB_NAME = "workpay-lite-local-v1";
 const DB_VERSION = 8;
 const STORE_NAMES = ["rates", "workDays", "dayOverrides", "backups", "payments", "vacations", "monthlyWork"] as const;
 
