@@ -70,10 +70,10 @@ function App() {
   const monthRate = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
   const earned = record?.earningsCents ?? 0;
   const totalMinutes = (record?.regularMinutes ?? 0) + (record?.specialMinutes ?? 0);
-  const years = [...new Set(monthlyWork.map((item) => Number(item.month.slice(0, 4))))].sort((a, b) => b - a);
+  const years = [...new Set([...monthlyWork.map((item) => Number(item.month.slice(0, 4))), ...payments.map((item) => Number(item.month.slice(0, 4)))])].sort((a, b) => b - a);
   const currentMonth = monthKey(new Date());
   const currentYear = String(new Date().getFullYear());
-  const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0);
+  const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0) + payments.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.bonusCents, 0);
   const yearMinutes = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.regularMinutes + item.specialMinutes, 0);
 
   async function saveHours() {
@@ -243,9 +243,9 @@ function App() {
       {tab === "stats" && <>
         <div className="eyebrow">История начислений</div><h1 className="page-title">Статистика</h1>
         <section className="stats-overview" aria-label="Начисления за разные периоды">
-          <div className="stats-period stats-period-month"><span>Этот месяц</span><strong>{formatMoney(monthlyWork.find((item) => item.month === currentMonth)?.earningsCents ?? 0)}</strong></div>
+          <div className="stats-period stats-period-month"><span>Этот месяц</span><strong>{formatMoney((monthlyWork.find((item) => item.month === currentMonth)?.earningsCents ?? 0) + (payments.find((item) => item.month === currentMonth)?.bonusCents ?? 0))}</strong></div>
           <div className="stats-period stats-period-year"><span>Этот год</span><strong>{formatMoney(yearTotal(Number(currentYear)))}</strong></div>
-          <div className="stats-period stats-period-all"><span>Всё время</span><strong>{formatMoney(monthlyWork.reduce((sum, item) => sum + item.earningsCents, 0))}</strong></div>
+          <div className="stats-period stats-period-all"><span>Всё время</span><strong>{formatMoney(monthlyWork.reduce((sum, item) => sum + item.earningsCents, 0) + payments.reduce((sum, item) => sum + item.bonusCents, 0))}</strong></div>
         </section>
         <div className="section-heading"><h2>По годам</h2><span>{years.length} лет</span></div>
         <div className="stats-list">
