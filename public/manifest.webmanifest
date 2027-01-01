@@ -1,21 +1,18 @@
 {
-  "id": "./",
+  "id": "/WorkPay-Lite/",
   "name": "WorkPay Lite — учёт рабочего времени",
   "short_name": "WorkPay Lite",
   "description": "Упрощённый учёт рабочего времени и начислений.",
   "lang": "ru",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/WorkPay-Lite/",
+  "scope": "/WorkPay-Lite/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071827",
-  "theme_color": "#071827",
+  "theme_color": "#078fc5",
   "icons": [
-    {
-      "src": "./icons/workpay.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./icons/workpay-lite-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/workpay-lite-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/workpay-lite.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

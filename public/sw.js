@@ -1,10 +1,13 @@
-const CACHE_NAME = "workpay-lite-shell-v2";
+const CACHE_NAME = "workpay-lite-shell-v3";
 const BASE_URL = self.registration.scope;
 const APP_SHELL = [
   BASE_URL,
   new URL("index.html", BASE_URL).href,
   new URL("manifest.webmanifest", BASE_URL).href,
-  new URL("icons/workpay.svg", BASE_URL).href,
+  new URL("icons/workpay-lite.svg", BASE_URL).href,
+  new URL("icons/workpay-lite-180.png", BASE_URL).href,
+  new URL("icons/workpay-lite-192.png", BASE_URL).href,
+  new URL("icons/workpay-lite-512.png", BASE_URL).href,
 ];
 
 self.addEventListener("install", (event) => {

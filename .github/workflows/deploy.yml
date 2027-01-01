@@ -1,4 +1,4 @@
-name: Build and deploy WorkPay
+name: Build and deploy WorkPay Lite
 
 on:
   push:
@@ -25,6 +25,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Generate iOS and PWA icon PNGs
+        run: |
+          python3 -m venv /tmp/icon-env
+          /tmp/icon-env/bin/pip install cairosvg
+          /tmp/icon-env/bin/python - <<'PY'
+          import cairosvg
+          source = "public/icons/workpay-lite.svg"
+          for size in (180, 192, 512):
+              cairosvg.svg2png(url=source, write_to=f"public/icons/workpay-lite-{size}.png", output_width=size, output_height=size)
+          PY
 
       - name: Install dependencies
         run: npm install
