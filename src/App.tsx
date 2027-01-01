@@ -225,8 +225,8 @@ function App() {
         <section className="settings-card monthly-hours-card">
           <div className="settings-title"><Clock3 /><div><strong>Расчёт за месяц</strong><span>Введи часы, чтобы получить сумму начисления</span></div></div>
           <div className="form-grid">
-            <label>Общее количество рабочих часов<input inputMode="decimal" placeholder="Например, 168:14 / 168.14 / 168,14" value={regularHours} onChange={(event) => setRegularHours(event.target.value)} /></label>
-            <label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 23:25 / 23.25 / 23,25" value={specialHours} onChange={(event) => setSpecialHours(event.target.value)} /></label>
+            <label>Общее количество рабочих часов<input inputMode="decimal" placeholder="Например, 168:14 / 168.14 / 168,14" value={regularHours} onFocus={() => setRegularHours("")} onChange={(event) => setRegularHours(event.target.value)} /></label>
+            <label>Выходные и праздничные часы<input inputMode="decimal" placeholder="Например, 23:25 / 23.25 / 23,25" value={specialHours} onFocus={() => setSpecialHours("")} onChange={(event) => setSpecialHours(event.target.value)} /></label>
           </div>
           <p className="muted">Выходные и праздничные часы входят в общее количество. Они вычитаются из него и оплачиваются по отдельному тарифу.</p>
           <button className="primary-button" onClick={saveHours}>Рассчитать и сохранить</button>
@@ -257,17 +257,17 @@ function App() {
         </section>
         <section className="settings-card">
           <div className="settings-title"><Banknote /><div><strong>Внести выплаты</strong><span>Укажи фактически полученные суммы</span></div></div>
-          <label>Аванс на карту, Br<input inputMode="decimal" placeholder="0,00" value={advanceInput} onChange={(event) => setAdvanceInput(event.target.value)} /></label>
-          <label>Основная часть на карту, Br<input inputMode="decimal" placeholder="0,00" value={bankSalaryInput} onChange={(event) => setBankSalaryInput(event.target.value)} /></label>
-          <label>Отпускные, Br<input inputMode="decimal" placeholder="0,00" value={vacationCardInput} onChange={(event) => setVacationCardInput(event.target.value)} /><small className="muted">Отпускные добавляются к заработку за месяц и одновременно учитываются как выплата на карту.</small></label>
-          <label>Наличными, первая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onChange={(event) => setCashInput(event.target.value)} /></label>
-          <label>Наличными, вторая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashSecondInput} onChange={(event) => setCashSecondInput(event.target.value)} /><small className="muted">Укажи обе фактически полученные суммы. Если второй выплаты ещё не было, оставь 0,00. Долг пересчитывается по их общей сумме.</small></label>
+          <label>Аванс на карту, Br<input inputMode="decimal" placeholder="0,00" value={advanceInput} onFocus={() => setAdvanceInput("")} onChange={(event) => setAdvanceInput(event.target.value)} /></label>
+          <label>Основная часть на карту, Br<input inputMode="decimal" placeholder="0,00" value={bankSalaryInput} onFocus={() => setBankSalaryInput("")} onChange={(event) => setBankSalaryInput(event.target.value)} /></label>
+          <label>Отпускные, Br<input inputMode="decimal" placeholder="0,00" value={vacationCardInput} onFocus={() => setVacationCardInput("")} onChange={(event) => setVacationCardInput(event.target.value)} /><small className="muted">Отпускные добавляются к заработку за месяц и одновременно учитываются как выплата на карту.</small></label>
+          <label>Наличными, первая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onFocus={() => setCashInput("")} onChange={(event) => setCashInput(event.target.value)} /></label>
+          <label>Наличными, вторая выплата, Br<input inputMode="decimal" placeholder="0,00" value={cashSecondInput} onFocus={() => setCashSecondInput("")} onChange={(event) => setCashSecondInput(event.target.value)} /><small className="muted">Укажи обе фактически полученные суммы. Если второй выплаты ещё не было, оставь 0,00. Долг пересчитывается по их общей сумме.</small></label>
           <button className="primary-button" onClick={submitPayments}>Сохранить выплаты</button>
           {paymentError && <p className="error">{paymentError}</p>}
         </section>
         <section className="settings-card bonus-card">
           <div className="settings-title"><Banknote /><div><strong>Премия</strong><span>Отдельно от зарплаты</span></div></div>
-          <label>Премия за месяц, Br<input inputMode="decimal" placeholder="0,00" value={bonusInput} onChange={(event) => setBonusInput(event.target.value)} /></label>
+          <label>Премия за месяц, Br<input inputMode="decimal" placeholder="0,00" value={bonusInput} onFocus={() => setBonusInput("")} onChange={(event) => setBonusInput(event.target.value)} /></label>
           <button className="secondary-button" onClick={submitPayments}>Сохранить премию</button>
           <p className="muted">Премия не влияет на остаток зарплаты к получению.</p>
           {paymentBonus > 0 && <p className="backup-status">Сохранённая премия: {formatMoney(paymentBonus)}</p>}
@@ -304,8 +304,8 @@ function App() {
         <div className="eyebrow">WorkPay Lite</div><h1 className="page-title">Настройки</h1>
         <section className="settings-card">
           <div className="settings-title"><Wallet /><div><strong>Почасовые тарифы</strong><span>BYN · Br за час</span></div></div>
-          <label>Обычные рабочие часы, Br/ч<input inputMode="decimal" value={workRate} onChange={(event) => setWorkRate(event.target.value)} /></label>
-          <label>Выходные и праздники, Br/ч<input inputMode="decimal" value={specialRate} onChange={(event) => setSpecialRate(event.target.value)} /></label>
+          <label>Обычные рабочие часы, Br/ч<input inputMode="decimal" value={workRate} onFocus={() => setWorkRate("")} onChange={(event) => setWorkRate(event.target.value)} /></label>
+          <label>Выходные и праздники, Br/ч<input inputMode="decimal" value={specialRate} onFocus={() => setSpecialRate("")} onChange={(event) => setSpecialRate(event.target.value)} /></label>
           <label>Дата вступления в силу<input type="date" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} /></label>
           <button className="primary-button" onClick={saveTariff}>Сохранить тарифы</button>
           {saved && <p className="backup-status">Тарифы сохранены.</p>}
