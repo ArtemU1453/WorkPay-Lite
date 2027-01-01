@@ -28,8 +28,9 @@ jobs:
 
       - name: Generate iOS and PWA icon PNGs
         run: |
-          python3 -m pip install --user cairosvg
-          python3 - <<'PY'
+          python3 -m venv /tmp/icon-env
+          /tmp/icon-env/bin/pip install cairosvg
+          /tmp/icon-env/bin/python - <<'PY'
           import cairosvg
           source = "public/icons/workpay-lite.svg"
           for size in (180, 192, 512):
