@@ -272,9 +272,12 @@ function App() {
               <button className="stats-row stats-year-row" aria-expanded={expanded} onClick={() => setExpandedYear(expanded ? null : year)}>
                 <div><strong>{year}</strong><span>{formatDuration(yearMinutes(year))} · {rows.length} месяцев</span></div><b>{formatMoney(yearTotal(year))}</b><ChevronRight className={expanded ? "stats-chevron expanded" : "stats-chevron"} />
               </button>
-              {expanded && <div className="stats-month-list">{rows.map((item) => <button className="stats-row stats-month-row" key={item.month} onClick={() => { setSelectedMonth(item.month); setTab("home"); }}>
-                <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes)} всего · {formatDuration(Math.max(0, item.regularMinutes - item.specialMinutes))} обычных + {formatDuration(item.specialMinutes)} выходных</span></div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
-              </button>)}</div>}
+              {expanded && <div className="stats-month-list">{rows.map((item) => {
+                const bonus = payments.find((payment) => payment.month === item.month)?.bonusCents ?? 0;
+                return <button className="stats-row stats-month-row" key={item.month} onClick={() => { setSelectedMonth(item.month); setTab("home"); }}>
+                  <div><strong>{monthLabel(dateForMonth(item.month))}</strong><span>{formatDuration(item.regularMinutes)} всего · {formatDuration(Math.max(0, item.regularMinutes - item.specialMinutes))} обычных + {formatDuration(item.specialMinutes)} выходных</span>{bonus > 0 && <span className="bonus-stats-row">Премия: {formatMoney(bonus)}</span>}</div><b>{formatMoney(item.earningsCents)}</b><ChevronRight className="stats-chevron" />
+                </button>;
+              })}</div>}
             </section>;
           })}
           {!monthlyWork.length && <div className="empty-state">Статистика появится после первого сохранённого расчёта.</div>}
