@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#092b4d"/><stop offset=".52" stop-color="#06172d"/><stop offset="1" stop-color="#020b16"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#a9c5e8"/><stop offset="1" stop-color="#536d91"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#59ff87"/><stop offset="1" stop-color="#00a85a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2a5"/><stop offset=".45" stop-color="#ffc329"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+    <radialGradient id="face" cx=".35" cy=".25" r=".9"><stop stop-color="#123e70"/><stop offset="1" stop-color="#03152c"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)"/>
+  <path d="M35 105Q75 20 180 20h150" fill="none" stroke="#1db8ff" stroke-width="5" opacity=".8"/>
+  <circle cx="216" cy="219" r="165" fill="#020b18" opacity=".55" filter="url(#shadow)"/>
+  <circle cx="208" cy="210" r="157" fill="url(#rim)"/>
+  <circle cx="208" cy="210" r="143" fill="url(#face)" stroke="#dcecff" stroke-opacity=".35" stroke-width="3"/>
+  <g stroke="#f4f8ff" stroke-width="10" stroke-linecap="round"><path d="M208 91v19M124 126l14 14M89 210h20M124 294l14-14"/></g>
+  <path d="M208 210l83-82" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <path d="M208 210l-52-43" stroke="#dbe8f8" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="208" cy="210" r="13" fill="#fff"/>
+  <path d="M314 82A166 166 0 0 1 373 177" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+  <g filter="url(#shadow)"><rect x="235" y="286" width="57" height="128" rx="13" fill="url(#green)"/><rect x="306" y="239" width="57" height="175" rx="13" fill="url(#green)"/><rect x="377" y="184" width="57" height="230" rx="13" fill="url(#green)"/></g>
+  <path d="M80 385Q210 455 350 365Q412 324 447 258" fill="none" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+  <g filter="url(#shadow)"><ellipse cx="371" cy="424" rx="93" ry="25" fill="#b96b08"/><path d="M278 395v29c0 14 42 25 93 25s93-11 93-25v-29z" fill="url(#gold)"/><ellipse cx="371" cy="395" rx="93" ry="27" fill="#ffda59" stroke="#fff0a0" stroke-width="4"/><ellipse cx="371" cy="395" rx="78" ry="19" fill="#e99a12"/><text x="371" y="410" text-anchor="middle" font-family="Arial,sans-serif" font-size="46" font-weight="800" font-style="italic" fill="#fff4c4" stroke="#b86a08" stroke-width="1">Br</text></g>
+  <path d="M24 392Q28 475 110 488h286" fill="none" stroke="#00d878" stroke-width="4" opacity=".35"/>
+</svg>

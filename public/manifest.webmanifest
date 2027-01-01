@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "WorkPay — учёт рабочего времени",
+  "short_name": "WorkPay",
+  "description": "Учёт рабочего времени и почасовых начислений.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071827",
+  "theme_color": "#071827",
+  "icons": [
+    {
+      "src": "./icons/workpay.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

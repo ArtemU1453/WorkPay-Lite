@@ -1,0 +1,428 @@
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;color:#f3f5f3;background:#111312;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400;--bg:#111312;--surface:#1a1d1b;--surface2:#222623;--muted:#929b94;--line:#2b302c;--green:#69d6a1;--green-dark:#163c2b;--orange:#e2ad65}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}.app-shell{max-width:680px;min-height:100vh;margin:0 auto;padding-bottom:calc(86px + env(safe-area-inset-bottom))}.topbar{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.045);position:sticky;top:0;background:rgba(17,19,18,.88);backdrop-filter:blur(18px);z-index:5}.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.3px}.brand-mark{width:30px;height:30px;border-radius:10px;background:var(--green);color:#102017;display:grid;place-items:center;font-weight:850}.topbar-context{font-size:13px;color:var(--muted)}.content{padding:24px 20px 34px}.eyebrow{font-size:13px;color:var(--muted);text-transform:capitalize;margin-bottom:12px}.hero-card{padding:22px;border-radius:25px;background:linear-gradient(145deg,#203b2d,#17251e 75%);border:1px solid rgba(105,214,161,.14);margin-bottom:26px}.hero-top,.hero-foot{display:flex;align-items:center;justify-content:space-between;color:#c0d2c7;font-size:13px}.hero-amount{font-size:clamp(34px,9vw,48px);font-weight:720;letter-spacing:-2px;margin:17px 0 15px;font-variant-numeric:tabular-nums}.hero-foot{color:#a7b9ad}.section-heading{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}.section-heading h2{font-size:17px;letter-spacing:-.3px;margin:0}.section-heading>span,.text-button{font-size:12px;color:var(--muted)}.text-button{background:none;border:0;color:var(--green)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px}.metric-card svg{color:var(--green);width:19px}.metric-card span{font-size:12px;color:var(--muted)}.metric-card strong{font-size:20px;letter-spacing:-.5px}.primary-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:15px;background:var(--green);color:#102017;font-weight:700;padding:15px 18px;min-height:50px}.add-main{margin-top:19px}.shift-list{display:flex;flex-direction:column;gap:8px}.shift-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;color:inherit}.shift-date{width:38px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}.shift-date strong{font-size:19px}.shift-date span{font-size:10px;color:var(--muted);text-transform:uppercase}.shift-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.shift-info strong{font-size:13px}.shift-info span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shift-row>b{font-size:13px;white-space:nowrap}.edit-icon{color:#68736b;flex-shrink:0}.privacy-note{display:flex;justify-content:center;align-items:center;gap:7px;color:var(--muted);font-size:11px;margin:28px 0 5px}.privacy-note svg{color:var(--green)}.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px);padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(24,27,25,.94);border-top:1px solid var(--line);backdrop-filter:blur(20px)}.nav-item{border:0;background:none;color:#89928b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:5px 0;font-size:10px}.nav-item.active{color:var(--green)}.nav-item span{font-weight:550}.month-switch{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.month-switch h1{font-size:19px;text-transform:capitalize;margin:0;letter-spacing:-.5px}.icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:inherit;display:grid;place-items:center}.icon-button svg{width:18px}.calendar-card{touch-action:pan-y}.calendar-card,.settings-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:15px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekdays{margin-bottom:9px}.weekdays span{text-align:center;color:var(--muted);font-size:10px;padding:5px 0}.calendar-day{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:inherit;font-size:13px}.calendar-day.is-weekend{background:#242824;color:#aab1ab}.calendar-day.is-holiday{background:#392724;color:#f0a08a}.calendar-day.is-transfer{background:#3a3324;color:#e8c477}.calendar-day.is-manual{outline:1px solid var(--orange);outline-offset:-2px}.calendar-day.has-entry{background:var(--green-dark);color:var(--green);font-weight:700}.calendar-day.is-vacation{background:#68451f;color:#ffd08a;font-weight:700;box-shadow:inset 0 0 0 1px #d58a36}.calendar-day i{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--green);bottom:5px;left:calc(50% - 2px)}.calendar-day b{position:absolute;right:4px;top:2px;font-size:8px}.calendar-legend{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px 3px 0;color:var(--muted);font-size:10px}.calendar-legend span{display:flex;align-items:center;gap:5px}.calendar-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}.legend-worked{background:var(--green)}.legend-weekend{background:#555d56}.legend-holiday{background:#b96c57}.legend-transfer{background:#b7964c}.legend-vacation{background:#d58a36}.month-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 24px}.month-summary>div{background:var(--surface2);border-radius:13px;padding:12px 9px;display:flex;flex-direction:column;gap:6px;min-width:0}.month-summary span{font-size:10px;color:var(--muted)}.month-summary strong{font-size:13px;white-space:nowrap}.page-title{font-size:29px;letter-spacing:-1px;margin:0 0 20px}.hero-card.compact{display:flex;flex-direction:column;gap:7px}.hero-card.compact .hero-amount{margin:5px 0;font-size:38px}.stats-list{display:flex;flex-direction:column;gap:8px}.stats-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px;gap:12px}.stats-row>div{display:flex;flex-direction:column;gap:5px}.stats-row strong{font-size:13px;text-transform:capitalize}.stats-row span{font-size:11px;color:var(--muted)}.stats-row>b{font-size:13px;white-space:nowrap}.settings-card{margin-bottom:12px;display:flex;flex-direction:column;gap:13px}.settings-title{display:flex;align-items:center;gap:11px;margin-bottom:2px}.settings-title>svg{color:var(--green)}.settings-title>div{display:flex;flex-direction:column;gap:3px}.settings-title strong{font-size:14px}.settings-title span,.muted{font-size:11px;color:var(--muted)}.settings-card label,.editor-sheet label{display:flex;flex-direction:column;gap:7px;color:#b9c1bb;font-size:12px}.settings-card input,.editor-sheet input,.editor-sheet select{width:100%;min-height:44px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:0 12px;color:inherit;outline:none;color-scheme:dark}.settings-card input:focus,.editor-sheet input:focus,.editor-sheet select:focus{border-color:var(--green)}.rate-history{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:11px;color:var(--muted)}.rate-history b{color:#e4e9e5;font-size:11px;text-align:right}.calendar-source-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;font-size:12px}.calendar-source-row a{display:flex;align-items:center;gap:5px;color:var(--green);text-decoration:none}.bottom-nav button:focus-visible,.primary-button:focus-visible,.shift-row:focus-visible{outline:2px solid var(--green);outline-offset:3px}.empty-state{padding:24px 14px;text-align:center;color:var(--muted);font-size:12px;background:var(--surface);border:1px dashed var(--line);border-radius:15px}.modal-backdrop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding-top:30px}.editor-sheet{width:min(100%,560px);max-height:92dvh;overflow:auto;background:#1a1d1b;border:1px solid var(--line);border-bottom:0;border-radius:25px 25px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px}.sheet-handle{width:38px;height:4px;border-radius:4px;background:#505851;margin:0 auto 5px}.sheet-heading{display:flex;justify-content:space-between;align-items:center}.sheet-heading h2{font-size:22px;margin:0}.sheet-heading .eyebrow{margin-bottom:4px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview-box{background:#203b2d;border:1px solid rgba(105,214,161,.16);border-radius:15px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.preview-box span{font-size:12px;color:#b8cdbf}.preview-box strong{font-size:18px;color:var(--green)}.danger-button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #633b3b;background:#2c1c1c;color:#f08d8d;border-radius:13px;padding:13px}.secondary-button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface2);color:#d9e1da;border-radius:13px;padding:13px}.calendar-day-info{background:var(--surface2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.calendar-day-info strong{font-size:14px}.calendar-day-info span,.calendar-day-info small{font-size:11px;color:var(--muted);line-height:1.45}.calendar-day-info .warning-text{color:var(--orange)}.override-heading{display:flex;flex-direction:column;gap:4px;margin-top:3px}.override-heading strong{font-size:14px}.override-heading span{font-size:11px;color:var(--muted)}.shift-existing{display:flex;align-items:center;gap:8px;background:var(--green-dark);border:1px solid rgba(105,214,161,.2);color:var(--green);border-radius:12px;padding:12px;font-size:12px}.error{color:#ff9999;font-size:12px;margin:0}.loading{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:var(--muted);font-size:13px}.loading .brand-mark{width:48px;height:48px;font-size:22px}@media(min-width:600px){.content{padding:30px 28px}.hero-card{padding:28px}.calendar-grid{gap:8px}.calendar-day{max-height:62px}}@media(prefers-reduced-motion:no-preference){button{transition:background .16s ease,border-color .16s ease,transform .16s ease}button:active{transform:scale(.985)}}
+.file-input-hidden{display:none}.secondary-button:disabled,.primary-button:disabled{opacity:.55;cursor:wait}.backup-status{font-size:11px;color:var(--green);margin:0;line-height:1.45}
+.home-month-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:15px}.home-month-switch button{min-height:39px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}.home-month-switch button.selected{background:var(--surface2);color:var(--green);box-shadow:inset 0 0 0 1px rgba(105,214,161,.16)}.home-month-label{margin-bottom:10px}
+
+.stats-year{display:flex;flex-direction:column;gap:6px}
+.stats-year-row{width:100%;text-align:left;cursor:pointer}
+.stats-year-row>div,.stats-month-row>div{flex:1;min-width:0}
+.stats-chevron{width:17px;height:17px;flex-shrink:0;color:var(--muted);transition:transform .18s ease}
+.stats-chevron.expanded{transform:rotate(90deg);color:var(--green)}
+.stats-month-list{display:flex;flex-direction:column;gap:6px;padding:2px 0 7px 13px;border-left:1px solid var(--line);margin-left:17px}
+.stats-month-row{width:100%;text-align:left;background:var(--surface2);cursor:pointer;padding:12px 13px}
+.stats-month-row strong{text-transform:capitalize}
+.stats-back{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--green);font-size:12px;padding:0;margin:0 0 15px}
+.stats-detail-title{font-size:23px;letter-spacing:-.6px;text-transform:capitalize;margin:0 0 16px}
+@media(prefers-reduced-motion:reduce){.stats-chevron{transition:none}}
+
+.time-input-wrap{position:relative;display:flex;align-items:center}
+.time-input-wrap>input[type="text"]{width:100%;min-width:0;padding-right:48px;font-variant-numeric:tabular-nums}
+.time-input-wrap .time-wheel{position:absolute;right:0;top:0;width:44px;height:100%;min-height:44px;padding:0 4px;border:0;background:transparent;color:transparent;opacity:.01;z-index:2}
+.time-input-wrap:after{content:"";position:absolute;right:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);background:currentColor;opacity:.7;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+
+/* Three-period earnings overview */
+.stats-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(145deg,#1d2822,#191e1b);border:1px solid rgba(105,214,161,.16);border-radius:20px;padding:15px 7px;margin:0 0 25px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.stats-period{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:3px 9px}
+.stats-period+.stats-period{border-left:1px solid rgba(210,230,215,.13)}
+.stats-period span{font-size:11px;line-height:1.3;color:#aab8ae;min-height:29px}
+.stats-period strong{font-size:clamp(14px,4.2vw,21px);line-height:1.15;letter-spacing:-.65px;font-weight:720;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#f1f6f2}
+.stats-period-month strong{color:#8ce5b5}
+.stats-period-year strong{color:#c8dfd1}
+.stats-period-all strong{color:#f0d18a}
+@media(min-width:600px){.stats-overview{padding:18px 12px}.stats-period{padding:4px 14px}.stats-period span{font-size:12px}.stats-period strong{font-size:22px}}
+
+
+/* Apple Design pass: responsive materials, direct feedback and accessible motion. */
+:root {
+  color-scheme: dark;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --spring-settle: cubic-bezier(.2,.75,.25,1);
+  font-size: 16px;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: contain; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+button:active:not(:disabled) {
+  filter: brightness(1.08);
+}
+.primary-button, .secondary-button, .danger-button, .icon-button,
+.nav-item, .shift-row, .stats-row, .calendar-day, .home-month-switch button {
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--spring-settle),
+    filter 120ms ease-out;
+}
+.primary-button:active:not(:disabled) { transform: scale(.975); }
+.secondary-button:active:not(:disabled),
+.danger-button:active:not(:disabled),
+.icon-button:active,
+.nav-item:active,
+.shift-row:active,
+.stats-row:active,
+.calendar-day:active,
+.home-month-switch button:active { transform: scale(.985); }
+.topbar, .bottom-nav {
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+}
+.bottom-nav {
+  padding-left: max(10px, env(safe-area-inset-left));
+  padding-right: max(10px, env(safe-area-inset-right));
+  box-shadow: 0 -12px 32px rgba(0,0,0,.16);
+}
+.nav-item { min-height: 48px; border-radius: 12px; }
+.nav-item.active { background: rgba(105,214,161,.075); }
+.hero-card { box-shadow: 0 16px 38px rgba(0,0,0,.14); }
+.hero-amount { font-size: clamp(2.1rem, 8.5vw, 3rem); line-height: 1.04; letter-spacing: -.045em; }
+.page-title { line-height: 1.08; letter-spacing: -.04em; }
+.section-heading h2 { letter-spacing: -.02em; }
+.metric-card, .settings-card, .calendar-card, .shift-row, .stats-row {
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 180ms var(--spring-settle);
+}
+.metric-card { min-height: 112px; }
+.editor-sheet {
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 54px rgba(0,0,0,.32);
+  transform-origin: 50% 100%;
+  animation: sheet-arrive 360ms cubic-bezier(.2,.8,.2,1) both;
+}
+.modal-backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.sheet-handle { width: 40px; height: 5px; }
+input, select { font-size: max(16px, 1rem); }
+.editor-sheet input, .editor-sheet select, .settings-card input {
+  min-height: 48px;
+  padding-inline: 14px;
+}
+.calendar-day { min-height: 40px; }
+.calendar-card { user-select: none; -webkit-user-select: none; }
+.shift-row { min-height: 66px; }
+.stats-chevron { transition: transform 260ms cubic-bezier(.2,.8,.2,1), color 180ms ease; }
+@keyframes sheet-arrive {
+  from { opacity: .7; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .shift-row:hover, .stats-row:hover, .metric-card:hover, .settings-card:hover {
+    border-color: rgba(105,214,161,.24);
+  }
+  .primary-button:hover:not(:disabled) { filter: brightness(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .bottom-nav, .modal-backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .topbar { background: #111312; }
+  .bottom-nav { background: #181b19; }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #68736b; --muted: #c1c9c2; }
+  .topbar, .bottom-nav, .metric-card, .settings-card, .calendar-card,
+  .shift-row, .stats-row, .editor-sheet, .icon-button {
+    border: 1px solid currentColor;
+  }
+  .hero-card { border: 2px solid var(--green); }
+  .muted, .eyebrow, .topbar-context, .section-heading>span { color: #d0d8d1; }
+}
+@media (min-width: 600px) {
+  .app-shell { padding-bottom: 30px; }
+  .bottom-nav {
+    bottom: 18px;
+    width: min(calc(100% - 36px), 644px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+}
+
+
+/* Calendar drag surface: keep vertical page scrolling native, own horizontal swipes. */
+.calendar-card { overflow: hidden; touch-action: pan-y; }
+.calendar-track { width: 100%; will-change: transform; }
+
+
+/* Sheets follow the finger when dismissed with a downward swipe. */
+.editor-sheet {
+  transition: transform 260ms cubic-bezier(.2,.8,.25,1);
+}
+.editor-sheet.sheet-dragging {
+  transition: none;
+}
+.sheet-handle {
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-handle:active {
+  cursor: grabbing;
+}
+
+
+/* iOS standalone layout: keep the header below the translucent status bar
+   and make the bottom navigation compact without entering the home-indicator area. */
+@media (max-width: 599px) {
+  .topbar {
+    height: calc(48px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .content {
+    padding-top: 14px;
+  }
+  .bottom-nav {
+    padding-top: 4px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .nav-item {
+    min-height: 44px;
+    gap: 4px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .app-shell {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+}
+\n
+.payment-card{gap:0}
+.payment-line,.payment-status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.payment-line>div,.payment-status{display:flex;flex-direction:column;gap:4px}
+.payment-line strong{font-size:13px}.payment-line span,.payment-status span{font-size:11px;color:var(--muted)}
+.payment-line>b{font-size:13px;font-variant-numeric:tabular-nums}
+.payment-due{display:flex;flex-direction:column;gap:7px;padding:17px 0 12px}
+.payment-due span{font-size:12px;color:var(--muted)}
+.payment-due strong{font-size:27px;color:var(--green);font-variant-numeric:tabular-nums}
+.payment-status{flex-direction:row;border:0;padding-bottom:0}
+.payment-status b{font-size:12px}.payment-status .paid{color:var(--green)}.payment-status .pending{color:var(--orange)}
+.bonus-card{border-color:rgba(240,209,138,.2)}
+.bonus-stats-row{margin:12px 0 20px}
+
+
+/* Keep all five navigation destinations visible on narrow phones. */
+@media (max-width: 599px) {
+  .bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .nav-item {
+    min-width: 0;
+    padding-inline: 1px;
+    gap: 3px;
+    font-size: 9px;
+  }
+  .nav-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+  .nav-item span {
+    white-space: nowrap;
+    letter-spacing: -.15px;
+  }
+}
+
+
+/* Prevent native iOS date controls from exceeding their settings card. */
+.settings-card label {
+  width: 100%;
+  min-width: 0;
+}
+.settings-card input[type="date"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+/* Keep scrollable content clear of the floating desktop navigation. */
+@media (min-width: 600px) {
+  .app-shell {
+    padding-bottom: 132px;
+  }
+  .content {
+    min-width: 0;
+  }
+}
+
+
+.vacation-card{border-color:rgba(105,214,161,.24)}
+.vacation-card .form-grid{margin:8px 0}
+.vacation-card input[type="date"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.vacation-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);min-width:0}
+.vacation-row-icon{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(105,214,161,.1);color:var(--green)}
+.vacation-row-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.vacation-row-info strong{font-size:12px}.vacation-row-info span{font-size:11px;color:var(--muted)}
+.vacation-row>b{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+
+/* Home vacation panel: a distinct, touch-friendly disclosure card. */
+.vacation-card {
+  margin: 22px 0 28px;
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(105,214,161,.28);
+  background: linear-gradient(155deg, rgba(34,49,41,.96), rgba(25,30,27,.98));
+  box-shadow: 0 12px 28px rgba(0,0,0,.16);
+}
+.vacation-panel-trigger {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 17px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.vacation-panel-trigger .settings-title {
+  margin: 0;
+  gap: 12px;
+}
+.vacation-panel-trigger .settings-title > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vacation-panel-trigger .settings-title strong {
+  font-size: 15px;
+}
+.vacation-panel-trigger .settings-title small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.vacation-panel-chevron {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--muted);
+  transition: transform 240ms cubic-bezier(.2,.8,.25,1), color 180ms ease;
+}
+.vacation-panel-chevron.expanded {
+  transform: rotate(90deg);
+  color: var(--green);
+}
+.vacation-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 0 17px 17px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.vacation-panel-content .form-grid {
+  margin-top: 14px;
+}
+.vacation-panel-content .muted {
+  line-height: 1.5;
+  margin: 0;
+}
+.vacation-panel-content .primary-button {
+  min-height: 46px;
+}
+.vacation-panel-content .vacation-row {
+  border-top-color: rgba(255,255,255,.09);
+}
+.section-heading {
+  margin-top: 30px;
+  margin-bottom: 14px;
+}
+.metric-grid {
+  margin-bottom: 20px;
+}
+.shift-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shift-row {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vacation-panel-chevron { transition: none; }
+}
+
+
+/* Center the effective-date value consistently in WebKit/iOS date controls. */
+.settings-card input.rate-effective-date, .vacation-panel-content input.rate-effective-date {
+  text-align: center;
+  text-align-last: center;
+  padding-inline: 44px;
+}
+.settings-card input.rate-effective-date, .vacation-panel-content input.rate-effective-date::-webkit-date-and-time-value {
+  text-align: center;
+  margin-inline: auto;
+  min-width: 0;
+}
+.settings-card input.rate-effective-date, .vacation-panel-content input.rate-effective-date::-webkit-calendar-picker-indicator {
+  margin: 0;
+}
+
+
+/* Use a separate visual date label so iOS native date text cannot drift. */
+.settings-card .rate-date-shell, .vacation-panel-content .rate-date-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface2);
+  color: inherit;
+}
+.settings-card .rate-date-display, .vacation-panel-content .rate-date-display {
+  display: block;
+  width: 100%;
+  padding: 0 52px;
+  text-align: center;
+  line-height: 1.25;
+  font-size: 16px;
+  color: inherit;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.settings-card input.rate-effective-date, .vacation-panel-content input.rate-effective-date {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.settings-card .rate-date-shell:focus-within, .vacation-panel-content .rate-date-shell:focus-within {
+  border-color: var(--green);
+  outline: 2px solid rgba(105,214,161,.18);
+  outline-offset: 1px;
+}
