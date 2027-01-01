@@ -39,3 +39,10 @@ export function monthLabel(date: Date): string {
   return parts.filter((part) => part.type === "month" || part.type === "year")
     .map((part) => part.value).join(" ");
 }
+export function parseHoursToMinutes(input: string): number | null {
+  const normalized = input.trim().replace(",", ".");
+  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(normalized)) return null;
+  const hours = Number(normalized);
+  if (!Number.isFinite(hours) || hours < 0 || hours > 744) return null;
+  return Math.round(hours * 60);
+}
