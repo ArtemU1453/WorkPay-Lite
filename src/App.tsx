@@ -80,6 +80,13 @@ function App() {
   const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0) + payments.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.bonusCents, 0);
   const yearMinutes = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.regularMinutes, 0);
 
+  function clearHoursFields() {
+    setRegularHours("");
+    setSpecialHours("");
+    setError("");
+    setSaved(false);
+  }
+
   async function saveHours() {
     const regular = parseHoursToMinutes(regularHours);
     const special = parseHoursToMinutes(specialHours || "0");
@@ -217,6 +224,8 @@ function App() {
           </div>
           <p className="muted">Выходные и праздничные часы входят в общее количество. Они вычитаются из него и оплачиваются по отдельному тарифу.</p>
           <button className="primary-button" onClick={saveHours}>Рассчитать и сохранить</button>
+          <button className="secondary-button" onClick={clearHoursFields}>Очистить поля</button>
+          <p className="muted">Очистка убирает только введённые значения. Уже сохранённый расчёт останется в истории, пока ты не сохранишь новый.</p>
           {saved && <p className="backup-status">Расчёт сохранён. История обновлена.</p>}
           {error && <p className="error">{error}</p>}
         </section>
