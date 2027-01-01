@@ -1,7 +1,7 @@
 import type { DayOverride, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
 
 const DB_NAME = "workpay-local";
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 const STORE_NAMES = ["rates", "workDays", "dayOverrides", "backups", "payments", "vacations", "monthlyWork"] as const;
 
 export interface WorkPayBackup {
@@ -20,7 +20,7 @@ interface SafetySnapshot {
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result;
       if (!db.objectStoreNames.contains("rates")) db.createObjectStore("rates", { keyPath: "id" });
       if (!db.objectStoreNames.contains("workDays")) {
@@ -32,6 +32,12 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("payments")) db.createObjectStore("payments", { keyPath: "month" });
       if (!db.objectStoreNames.contains("vacations")) db.createObjectStore("vacations", { keyPath: "id" });
       if (!db.objectStoreNames.contains("monthlyWork")) db.createObjectStore("monthlyWork", { keyPath: "month" });
+      // Lite keeps only tariffs and monthly totals. Remove legacy full-version data once.
+      if (event.oldVersion < 7) {
+        for (const name of ["workDays", "dayOverrides", "backups", "payments", "vacations"]) {
+          if (db.objectStoreNames.contains(name)) request.transaction?.objectStore(name).clear();
+        }
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
