@@ -80,7 +80,7 @@ function App() {
   const years = [...new Set([...monthlyWork.map((item) => Number(item.month.slice(0, 4))), ...payments.map((item) => Number(item.month.slice(0, 4)))])].sort((a, b) => b - a);
   const currentMonth = monthKey(new Date());
   const currentYear = String(new Date().getFullYear());
-  const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0) + payments.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.vacationCardCents ?? 0 + item.bonusCents, 0);
+  const yearTotal = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.earningsCents, 0) + payments.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + (item.vacationCardCents ?? 0) + item.bonusCents, 0);
   const yearMinutes = (year: number) => monthlyWork.filter((item) => item.month.startsWith(String(year))).reduce((sum, item) => sum + item.regularMinutes, 0);
 
   function clearHoursFields() {
