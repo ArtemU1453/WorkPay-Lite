@@ -1,4 +1,5 @@
 import type { DayOverride, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
+import { calculateMonthlyEarningsCents } from "./calculations";
 
 const DB_NAME = "workpay-lite-local-v1";
 const DB_VERSION = 8;
@@ -89,7 +90,15 @@ export async function loadWorkDays(): Promise<WorkDay[]> {
   return (await all<WorkDay>("workDays")).sort((a, b) => b.date.localeCompare(a.date));
 }
 export async function saveWorkDay(day: WorkDay): Promise<void> { await put("workDays", day); }
-export async function loadMonthlyWork(): Promise<MonthlyWork[]> { return all<MonthlyWork>("monthlyWork"); }
+export async function loadMonthlyWork(): Promise<MonthlyWork[]> {
+  const records = await all<MonthlyWork>("monthlyWork");
+  // Older Lite records stored the total hours in regularMinutes but calculated all of them at the ordinary rate.
+  // Recalculate on read so historical months and payment balances immediately use the corrected split.
+  return records.map((item) => ({
+    ...item,
+    earningsCents: calculateMonthlyEarningsCents(item.regularMinutes, item.specialMinutes, item.regularRateCents, item.specialRateCents),
+  }));
+}
 export async function saveMonthlyWork(value: MonthlyWork): Promise<void> { await put("monthlyWork", value); }
 export async function loadDayOverrides(): Promise<DayOverride[]> { return all<DayOverride>("dayOverrides"); }
 export async function saveDayOverride(value: DayOverride): Promise<void> { await put("dayOverrides", value); }
@@ -199,7 +208,7 @@ export function validateBackup(value: unknown): value is WorkPayBackup {
     });
   });
   const validPayments = payments.every((p) => isRecord(p) && /^\d{4}-\d{2}$/.test(String(p.month)) && isNonNegativeSafeInteger(p.advanceCents) && isNonNegativeSafeInteger(p.bankSalaryCents) && (p.vacationCardCents === undefined || isNonNegativeSafeInteger(p.vacationCardCents)) && isNonNegativeSafeInteger(p.cashCents) && (p.cashPaymentsCents === undefined || (Array.isArray(p.cashPaymentsCents) && p.cashPaymentsCents.every(isNonNegativeSafeInteger) && p.cashPaymentsCents.reduce((sum, amount) => sum + amount, 0) === p.cashCents)) && isNonNegativeSafeInteger(p.bonusCents) && isIsoTimestamp(p.updatedAt));
-  const validMonthlyWork = monthlyWork.every((item) => isRecord(item) && /^\d{4}-\d{2}$/.test(String(item.month)) && isNonNegativeSafeInteger(item.regularMinutes) && isNonNegativeSafeInteger(item.specialMinutes) && isNonNegativeSafeInteger(item.regularRateCents) && isNonNegativeSafeInteger(item.specialRateCents) && isNonNegativeSafeInteger(item.earningsCents) && isIsoTimestamp(item.updatedAt) && item.earningsCents === Math.round(item.regularMinutes * item.regularRateCents / 60) + Math.round(item.specialMinutes * item.specialRateCents / 60));
+  const validMonthlyWork = monthlyWork.every((item) => isRecord(item) && /^\d{4}-\d{2}$/.test(String(item.month)) && isNonNegativeSafeInteger(item.regularMinutes) && isNonNegativeSafeInteger(item.specialMinutes) && isNonNegativeSafeInteger(item.regularRateCents) && isNonNegativeSafeInteger(item.specialRateCents) && isNonNegativeSafeInteger(item.earningsCents) && isIsoTimestamp(item.updatedAt) && item.specialMinutes <= item.regularMinutes && (item.earningsCents === calculateMonthlyEarningsCents(item.regularMinutes, item.specialMinutes, item.regularRateCents, item.specialRateCents) || item.earningsCents === Math.round(item.regularMinutes * item.regularRateCents / 60) + Math.round(item.specialMinutes * item.specialRateCents / 60)));
   if (!validRates || !validDays || !validOverrides || !validPayments || !validVacations || !validMonthlyWork) return false;
   const rateIds = rates.map((r) => (r as PayRate).id);
   const rateDates = rates.map((r) => (r as PayRate).effectiveFrom);
