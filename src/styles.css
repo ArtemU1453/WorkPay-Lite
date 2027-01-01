@@ -208,7 +208,8 @@ input, select { font-size: max(16px, 1rem); }
 .payment-status{flex-direction:row;border:0;padding-bottom:0}
 .payment-status b{font-size:12px}.payment-status .paid{color:var(--green)}.payment-status .pending{color:var(--orange)}
 .bonus-card{border-color:rgba(240,209,138,.2)}
-.bonus-stats-row{margin:12px 0 20px}
+.stats-month-amount{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;flex-shrink:0;text-align:right}
+.bonus-stats-row{margin:0;color:inherit;font-size:12px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 
 /* Keep all three Lite navigation destinations visible on narrow phones. */
