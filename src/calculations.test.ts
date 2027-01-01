@@ -74,10 +74,10 @@ describe("parseMoneyToCents", () => {
 });
 
 describe("parseHoursToMinutes", () => {
-  it.each([["160",9600],["160,5",9630],["160.25",9615],["0",0],["744",44640]])("parses %s hours", (input, expected) => {
+  it.each([["160",9600],["160,5",9605],["160.25",9625],["160.25",9625],["160:25",9625],["23,25",1405],["23.25",1405],["23:25",1405],["0",0],["744",44640]])("parses %s as hours and minutes", (input, expected) => {
     expect(parseHoursToMinutes(input)).toBe(expected);
   });
-  it.each(["", "-1", "1.234", "745", "abc", "8 ч"])("rejects invalid hours %s", (input) => {
+  it.each(["", "-1", "1.234", "1:60", "1,60", "745", "744:01", "abc", "8 ч"])("rejects invalid hours %s", (input) => {
     expect(parseHoursToMinutes(input)).toBeNull();
   });
 });
