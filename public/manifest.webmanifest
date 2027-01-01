@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "WorkPay — учёт рабочего времени",
-  "short_name": "WorkPay",
-  "description": "Учёт рабочего времени и почасовых начислений.",
+  "name": "WorkPay Lite — учёт рабочего времени",
+  "short_name": "WorkPay Lite",
+  "description": "Упрощённый учёт рабочего времени и начислений.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
@@ -15,12 +15,6 @@
       "src": "./icons/workpay.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
       "purpose": "any"
     }
   ]
