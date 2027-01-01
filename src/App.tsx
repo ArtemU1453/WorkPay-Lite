@@ -119,8 +119,8 @@ function App() {
   const homeMonthLabel = monthLabel(homeMonth);
   const currentMonthDays = days.filter((d) => d.date.startsWith(monthKey(month)));
   const currentVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(monthKey(month)));
-  const totalMonthCents = currentMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + currentVacationDays.reduce((sum,d)=>sum+d.earningsCents,0);
-  const totalMonthMinutes = currentMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + currentVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
+  const totalMonthCents = currentMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.earningsCents ?? 0) + currentVacationDays.reduce((sum,d)=>sum+d.earningsCents,0);
+  const totalMonthMinutes = currentMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.regularMinutes ?? 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.specialMinutes ?? 0) + currentVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
   const totalAllCents = days.reduce((sum, d) => sum + d.earningsCents, 0) + monthlyWork.reduce((sum, item) => sum + item.earningsCents, 0) + vacations.reduce((sum,v)=>sum+v.days.reduce((n,d)=>n+d.earningsCents,0),0) + payments.reduce((sum,p)=>sum+(p.bonusCents??0),0);
   const selectedProductionDay = selectedDate ? getProductionDay(selectedDate) : null;
   const selectedEffectiveDay = selectedDate ? getEffectiveDay(selectedDate, overrides) : null;
@@ -560,7 +560,7 @@ function App() {
               <h2 className="stats-detail-title">{label}</h2>
               <section className="hero-card compact"><span>Начислено за месяц</span><div className="hero-amount">{formatMoney(cents)}</div><span>{formatDuration(minutes)} · {monthlyRecord ? "месячный учёт" : `${rows.length} смен`} · {monthVacationDays.length} отпускных дней</span></section>
               <div className="stats-row bonus-stats-row"><div><strong>Премия</strong><span>Отдельно от начислений за смены</span></div><b>{formatMoney(monthBonus)}</b></div>
-              <div className="section-heading"><h2>Смены и отпуск</h2><span>{rows.length+monthVacationDays.length}</span></div>
+              <div className="section-heading"><h2>Учёт месяца и отпуск</h2><span>{monthlyRecord ? "Внесён" : "Нет записи"}</span></div>
               <div className="shift-list">{rows.map((d)=><ShiftRow key={d.id} day={d} onClick={()=>openEdit(d)}/>)}{vacations.filter((v)=>v.days.some((d)=>d.date.startsWith(selectedStatsMonth))).map((v)=><VacationRow key={v.id} vacation={v} onDelete={()=>removeVacation(v.id)}/>) }
                 {rows.length===0&&monthVacationDays.length===0&&<EmptyState text="В этом месяце смен и отпусков нет."/>}</div>
             </>;
