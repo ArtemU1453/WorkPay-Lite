@@ -1,7 +1,7 @@
 import type { DayOverride, MonthlyPayment, MonthlyWork, PayRate, Vacation, WorkDay } from "./types";
 
 const DB_NAME = "workpay-local";
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 const STORE_NAMES = ["rates", "workDays", "dayOverrides", "backups", "payments", "vacations", "monthlyWork"] as const;
 
 export interface WorkPayBackup {
@@ -34,7 +34,7 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("monthlyWork")) db.createObjectStore("monthlyWork", { keyPath: "month" });
       // Lite keeps only tariffs and monthly totals. Remove legacy full-version data once.
       if (event.oldVersion < 7) {
-        for (const name of ["workDays", "dayOverrides", "backups", "payments", "vacations"]) {
+        for (const name of ["workDays", "dayOverrides", "backups", "vacations"]) {
           if (db.objectStoreNames.contains(name)) request.transaction?.objectStore(name).clear();
         }
       }
