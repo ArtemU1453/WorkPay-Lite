@@ -67,7 +67,6 @@ function App() {
   useEffect(() => { const p = payments.find((item) => item.month === monthKey(paymentMonth)); setAdvanceInput(p ? (p.advanceCents/100).toFixed(2) : ""); setBankSalaryInput(p ? (p.bankSalaryCents/100).toFixed(2) : ""); setVacationCardInput(p ? ((p.vacationCardCents ?? 0)/100).toFixed(2) : ""); setCashInput(p ? (p.cashCents/100).toFixed(2) : ""); setBonusInput(p ? (p.bonusCents/100).toFixed(2) : ""); setPaymentError(""); }, [paymentMonth, payments]);
   const [paymentError, setPaymentError] = useState("");
   const [ready, setReady] = useState(false);
-  const [month, setMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [homeMonthOffset, setHomeMonthOffset] = useState<0 | -1>(0);
   const [expandedStatsYear, setExpandedStatsYear] = useState<number | null>(new Date().getFullYear());
   const [selectedStatsMonth, setSelectedStatsMonth] = useState<string | null>(null);
@@ -117,10 +116,6 @@ function App() {
   const homeMonthCents = homeMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + homeVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + homeMonthMonthlyCents;
   const homeMonthMinutes = homeMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + homeVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0) + homeMonthMonthlyMinutes;
   const homeMonthLabel = monthLabel(homeMonth);
-  const currentMonthDays = days.filter((d) => d.date.startsWith(monthKey(month)));
-  const currentVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(monthKey(month)));
-  const totalMonthCents = currentMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.earningsCents ?? 0) + currentVacationDays.reduce((sum,d)=>sum+d.earningsCents,0);
-  const totalMonthMinutes = currentMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.regularMinutes ?? 0) + (monthlyWork.find((item)=>item.month===monthKey(month))?.specialMinutes ?? 0) + currentVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0);
   const totalAllCents = days.reduce((sum, d) => sum + d.earningsCents, 0) + monthlyWork.reduce((sum, item) => sum + item.earningsCents, 0) + vacations.reduce((sum,v)=>sum+v.days.reduce((n,d)=>n+d.earningsCents,0),0) + payments.reduce((sum,p)=>sum+(p.bonusCents??0),0);
   const selectedProductionDay = selectedDate ? getProductionDay(selectedDate) : null;
   const selectedEffectiveDay = selectedDate ? getEffectiveDay(selectedDate, overrides) : null;
@@ -236,14 +231,6 @@ function App() {
   function openEdit(day: WorkDay) {
     setEditing(day); setDate(day.date); setStart(day.startTime); setEnd(day.endTime);
     setDayType(day.dayType); setError(""); setSelectedDate(null); setEditorOpen(true);
-  }
-  function openCalendarDay(selected: string) {
-    setSelectedDate(selected);
-    const current = overrides.find((item) => item.date === selected);
-    const effective = getEffectiveDay(selected, overrides);
-    setOverrideType(effective.dayType);
-    setOverrideNote(current?.note ?? "");
-    setError("");
   }
 
   async function submitDay() {
@@ -662,95 +649,5 @@ function ShiftRow({day,onClick}:{day:WorkDay;onClick:()=>void}) {
   return <button className="shift-row" onClick={onClick}><div className="shift-date"><strong>{dateObject(day.date).getDate()}</strong><span>{new Intl.DateTimeFormat("ru-RU",{month:"short"}).format(dateObject(day.date))}</span></div><div className="shift-info"><strong>{day.startTime}–{day.endTime}</strong><span>{day.dayType==="workday"?"Рабочий день":"Выходной / праздник"} · {formatDuration(day.durationMinutes)}</span></div><b>{formatMoney(day.earningsCents)}</b><Pencil size={15} className="edit-icon"/></button>;
 }
 
-function Calendar({month,days,overrides,vacations,onSelect,onMonthChange}:{month:Date;days:WorkDay[];overrides:DayOverride[];vacations:Vacation[];onSelect:(date:string)=>void;onMonthChange:(delta:number)=>void}) {
-  const gesture = useRef<{pointerId:number;startX:number;startY:number;lastX:number;lastAt:number;velocity:number}|null>(null);
-  const [offset,setOffset] = useState(0);
-  const [phase,setPhase] = useState<"idle"|"dragging"|"settling">("idle");
-  const pendingDelta = useRef<number|null>(null);
-  const suppressClick = useRef(false);
-  const first = new Date(month.getFullYear(),month.getMonth(),1);
-  const offsetDays = (first.getDay()+6)%7;
-  const count = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
-  const cells: Array<number|null> = [...Array(offsetDays).fill(null),...Array.from({length:count},(_,i)=>i+1)];
-  while(cells.length%7)cells.push(null);
-  const worked = new Map(days.map((d)=>[d.date,d]));
-
-  function handlePointerDown(event:ReactPointerEvent<HTMLElement>) {
-    if (!event.isPrimary || (event.pointerType==="mouse" && event.button!==0)) return;
-    gesture.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastAt:performance.now(),velocity:0};
-    suppressClick.current=false;
-    pendingDelta.current=null;
-    setPhase("dragging");
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-  function handlePointerMove(event:ReactPointerEvent<HTMLElement>) {
-    const current=gesture.current;
-    if(!current || current.pointerId!==event.pointerId) return;
-    const dx=event.clientX-current.startX;
-    const dy=event.clientY-current.startY;
-    if(Math.abs(dy)>14 && Math.abs(dy)>Math.abs(dx)*1.15) {
-      gesture.current=null;
-      setPhase("idle");
-      setOffset(0);
-      return;
-    }
-    const now=performance.now();
-    const dt=Math.max(1,now-current.lastAt);
-    const instant=(event.clientX-current.lastX)/dt;
-    current.velocity=current.velocity*.65+instant*.35;
-    current.lastX=event.clientX;
-    current.lastAt=now;
-    const width=event.currentTarget.clientWidth||320;
-    const resistance=dx>0?Math.min(1,Math.max(.35,1-dx/(width*1.6))):Math.min(1,Math.max(.35,1+dx/(width*1.6)));
-    setOffset(dx*resistance);
-  }
-  function finishGesture(event:ReactPointerEvent<HTMLElement>,cancelled=false) {
-    const current=gesture.current;
-    if(!current || current.pointerId!==event.pointerId) return;
-    gesture.current=null;
-    if(cancelled) {
-      pendingDelta.current=null;
-      setPhase("settling");
-      setOffset(0);
-      return;
-    }
-    const dx=event.clientX-current.startX;
-    const projected=dx+current.velocity*180;
-    const width=event.currentTarget.clientWidth||320;
-    const shouldChange=Math.abs(projected)>width*.22 || (Math.abs(current.velocity)>.58 && Math.abs(dx)>28);
-    if(shouldChange) {
-      suppressClick.current=true;
-      const delta=projected<0?1:-1;
-      pendingDelta.current=delta;
-      setPhase("settling");
-      setOffset(delta===1?-width:width);
-    } else {
-      pendingDelta.current=null;
-      setPhase("settling");
-      setOffset(0);
-    }
-  }
-  function handleClickCapture(event:ReactMouseEvent<HTMLElement>) {
-    if(suppressClick.current) {
-      suppressClick.current=false;
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  }
-  function handleTransitionEnd(event:ReactTransitionEvent<HTMLElement>) {
-    if(event.target!==event.currentTarget || event.propertyName!=="transform") return;
-    const delta=pendingDelta.current;
-    if(delta!==null) {
-      pendingDelta.current=null;
-      onMonthChange(delta);
-      setOffset(delta===1?(event.currentTarget.clientWidth||320):-(event.currentTarget.clientWidth||320));
-      window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>setOffset(0)));
-      return;
-    }
-    setPhase("idle");
-  }
-  const workedDays = <><div className="calendar-grid weekdays">{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d)=><span key={d}>{d}</span>)}</div><div className="calendar-grid">{cells.map((day,i)=>{if(!day)return <span key={"blank"+i}/>;const dateKey=`${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;const entry=worked.get(dateKey);const cal=getEffectiveDay(dateKey,overrides);const isVacation=vacations.some((v)=>dateKey>=v.startDate&&dateKey<=v.endDate);const classes=["calendar-day",entry?"has-entry":"",isVacation?"is-vacation":"",cal.kind==="weekend"?"is-weekend":"",cal.kind==="holiday"?"is-holiday":"",cal.kind==="transferred-workday"||cal.kind==="transferred-day-off"?"is-transfer":"",cal.kind==="manual"?"is-manual":""].filter(Boolean).join(" ");return <button key={dateKey} className={classes} onClick={()=>onSelect(dateKey)} title={isVacation?"Отпуск":cal.label || cal.kind}><span>{day}</span>{entry&&<i/>}{cal.kind==="transferred-workday"&&<b>Р</b>}{cal.kind==="manual"&&<b>М</b>}</button>;})}</div></>;
-  return <section className="calendar-card" onClickCapture={handleClickCapture} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={(event)=>finishGesture(event)} onPointerCancel={(event)=>finishGesture(event,true)}><div className="calendar-track" style={{transform:`translate3d(${offset}px,0,0)`,transition:phase==="dragging"?"none":"transform 260ms cubic-bezier(.2,.8,.25,1)"}} onTransitionEnd={handleTransitionEnd}>{workedDays}</div></section>;
-}
 function EmptyState({text}:{text:string}) {return <div className="empty-state">{text}</div>;}
 export default App;
