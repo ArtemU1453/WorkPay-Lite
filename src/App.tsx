@@ -38,7 +38,8 @@ function App() {
   useEffect(() => {
     Promise.all([loadRates(), loadMonthlyWork(), loadPayments(), requestPersistentStorage()]).then(([loadedRates, loadedWork, loadedPayments, persistent]) => {
       setRates(loadedRates);
-      setMonthlyWork(loadedWork);\n      setPayments(loadedPayments);
+      setMonthlyWork(loadedWork);
+      setPayments(loadedPayments);
       setPersistentStorage(persistent);
       const latest = [...loadedRates].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
       if (latest) {
@@ -51,6 +52,13 @@ function App() {
 
   useEffect(() => {
     const record = monthlyWork.find((item) => item.month === selectedMonth);
+    setRegularHours(record ? `${Math.floor(record.regularMinutes / 60)}:${String(record.regularMinutes % 60).padStart(2, "0")}` : "");
+    setSpecialHours(record ? `${Math.floor(record.specialMinutes / 60)}:${String(record.specialMinutes % 60).padStart(2, "0")}` : "");
+    setError("");
+    setSaved(false);
+  }, [selectedMonth, monthlyWork]);
+
+  const record = monthlyWork.find((item) => item.month === selectedMonth);
   const paymentRecord = payments.find((item) => item.month === paymentMonth);
   const paymentEarned = monthlyWork.find((item) => item.month === paymentMonth)?.earningsCents ?? 0;
   const advancePaid = paymentRecord?.advanceCents ?? 0;
@@ -59,13 +67,6 @@ function App() {
   const paymentBonus = paymentRecord?.bonusCents ?? 0;
   const paidTotal = advancePaid + bankPaid + cashPaid;
   const cashDue = Math.max(0, paymentEarned - paidTotal);
-    setRegularHours(record ? `${Math.floor(record.regularMinutes / 60)}:${String(record.regularMinutes % 60).padStart(2, "0")}` : "");
-    setSpecialHours(record ? `${Math.floor(record.specialMinutes / 60)}:${String(record.specialMinutes % 60).padStart(2, "0")}` : "");
-    setError("");
-    setSaved(false);
-  }, [selectedMonth, monthlyWork]);
-
-  const record = monthlyWork.find((item) => item.month === selectedMonth);
   const monthDate = dateForMonth(selectedMonth);
   const monthRate = rateForDate(rates, `${selectedMonth}-01`) ?? rates[0];
   const earned = record?.earningsCents ?? 0;
@@ -139,6 +140,7 @@ function App() {
 
   const nav = [
     { id: "home" as const, label: "Главная", icon: House },
+    { id: "payment" as const, label: "Оплата", icon: Banknote },
     { id: "stats" as const, label: "Статистика", icon: ChartNoAxesCombined },
     { id: "settings" as const, label: "Настройки", icon: Settings2 },
   ];
