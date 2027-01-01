@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { ChartNoAxesCombined, ChevronLeft, ChevronRight, Clock3, House, Settings2, Wallet } from "lucide-react";
-import type { MonthlyWork, PayRate } from "./types";
+import { Banknote, ChartNoAxesCombined, ChevronLeft, ChevronRight, Clock3, House, Settings2, Wallet } from "lucide-react";
+import type { MonthlyPayment, MonthlyWork, PayRate } from "./types";
 import { formatDuration, formatMoney, monthLabel, parseHoursToMinutes, parseMoneyToCents, rateForDate } from "./calculations";
-import { loadMonthlyWork, loadRates, requestPersistentStorage, saveMonthlyWork, saveRate } from "./storage";
+import { loadMonthlyWork, loadPayments, loadRates, requestPersistentStorage, saveMonthlyWork, savePayment, saveRate } from "./storage";
 
-type Tab = "home" | "stats" | "settings";
+type Tab = "home" | "payment" | "stats" | "settings";
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 const today = () => {
   const now = new Date();
@@ -16,6 +16,13 @@ function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [rates, setRates] = useState<PayRate[]>([]);
   const [monthlyWork, setMonthlyWork] = useState<MonthlyWork[]>([]);
+  const [payments, setPayments] = useState<MonthlyPayment[]>([]);
+  const [paymentMonth, setPaymentMonth] = useState(monthKey(new Date()));
+  const [advanceInput, setAdvanceInput] = useState("");
+  const [bankSalaryInput, setBankSalaryInput] = useState("");
+  const [cashInput, setCashInput] = useState("");
+  const [bonusInput, setBonusInput] = useState("");
+  const [paymentError, setPaymentError] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(monthKey(new Date()));
   const [regularHours, setRegularHours] = useState("");
   const [specialHours, setSpecialHours] = useState("");
@@ -29,9 +36,9 @@ function App() {
   const [expandedYear, setExpandedYear] = useState<number | null>(new Date().getFullYear());
 
   useEffect(() => {
-    Promise.all([loadRates(), loadMonthlyWork(), requestPersistentStorage()]).then(([loadedRates, loadedWork, persistent]) => {
+    Promise.all([loadRates(), loadMonthlyWork(), loadPayments(), requestPersistentStorage()]).then(([loadedRates, loadedWork, loadedPayments, persistent]) => {
       setRates(loadedRates);
-      setMonthlyWork(loadedWork);
+      setMonthlyWork(loadedWork);\n      setPayments(loadedPayments);
       setPersistentStorage(persistent);
       const latest = [...loadedRates].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
       if (latest) {
@@ -44,6 +51,14 @@ function App() {
 
   useEffect(() => {
     const record = monthlyWork.find((item) => item.month === selectedMonth);
+  const paymentRecord = payments.find((item) => item.month === paymentMonth);
+  const paymentEarned = monthlyWork.find((item) => item.month === paymentMonth)?.earningsCents ?? 0;
+  const advancePaid = paymentRecord?.advanceCents ?? 0;
+  const bankPaid = paymentRecord?.bankSalaryCents ?? 0;
+  const cashPaid = paymentRecord?.cashCents ?? 0;
+  const paymentBonus = paymentRecord?.bonusCents ?? 0;
+  const paidTotal = advancePaid + bankPaid + cashPaid;
+  const cashDue = Math.max(0, paymentEarned - paidTotal);
     setRegularHours(record ? (record.regularMinutes / 60).toString() : "");
     setSpecialHours(record ? (record.specialMinutes / 60).toString() : "");
     setError("");
@@ -128,6 +143,37 @@ function App() {
     { id: "settings" as const, label: "Настройки", icon: Settings2 },
   ];
 
+  useEffect(() => {
+    setAdvanceInput(paymentRecord ? (paymentRecord.advanceCents / 100).toFixed(2) : "");
+    setBankSalaryInput(paymentRecord ? (paymentRecord.bankSalaryCents / 100).toFixed(2) : "");
+    setCashInput(paymentRecord ? (paymentRecord.cashCents / 100).toFixed(2) : "");
+    setBonusInput(paymentRecord ? (paymentRecord.bonusCents / 100).toFixed(2) : "");
+    setPaymentError("");
+  }, [paymentMonth, payments]);
+
+  async function submitPayments() {
+    const advance = parseMoneyToCents(advanceInput || "0");
+    const bank = parseMoneyToCents(bankSalaryInput || "0");
+    const cash = parseMoneyToCents(cashInput || "0");
+    const bonus = parseMoneyToCents(bonusInput || "0");
+    if (advance === null || bank === null || cash === null || bonus === null) {
+      setPaymentError("Проверь суммы. Используй формат 150,00.");
+      return;
+    }
+    const next: MonthlyPayment = {
+      month: paymentMonth, advanceCents: advance, bankSalaryCents: bank,
+      cashCents: cash, bonusCents: bonus, updatedAt: new Date().toISOString(),
+    };
+    try {
+      await savePayment(next);
+      setPayments((old) => [...old.filter((item) => item.month !== paymentMonth), next]);
+      setPaymentError("");
+      setSaved(true);
+    } catch {
+      setPaymentError("Не удалось сохранить выплаты.");
+    }
+  }
+
   if (!ready) return <main className="loading"><div className="brand-mark">W</div><span>Открываем WorkPay Lite…</span>{error && <p className="error">{error}</p>}</main>;
 
   return <div className="app-shell">
@@ -160,6 +206,39 @@ function App() {
           {error && <p className="error">{error}</p>}
         </section>
         {monthRate && <p className="privacy-note">Тарифы: {formatMoney(monthRate.workdayRateCents)} / ч · {formatMoney(monthRate.specialRateCents)} / ч</p>}
+      </>}
+      {tab === "payment" && <>
+        <div className="month-switch">
+          <button className="icon-button" aria-label="Предыдущий месяц" onClick={() => setPaymentMonth((key) => monthKey(new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 2, 1)))}><ChevronLeft /></button>
+          <h1>{monthLabel(dateForMonth(paymentMonth))}</h1>
+          <button className="icon-button" aria-label="Следующий месяц" onClick={() => setPaymentMonth((key) => monthKey(new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)), 1)))}><ChevronRight /></button>
+        </div>
+        <section className="hero-card compact">
+          <span>Начислено за месяц</span><div className="hero-amount">{formatMoney(paymentEarned)}</div>
+          <span>{formatMoney(paidTotal)} выплачено из начисленного</span>
+        </section>
+        <section className="settings-card payment-card">
+          <div className="payment-line"><div><strong>Аванс на карту</strong><span>Первая выплата</span></div><b>{formatMoney(advancePaid)}</b></div>
+          <div className="payment-line"><div><strong>Основная часть на карту</strong><span>Окончательная выплата</span></div><b>{formatMoney(bankPaid)}</b></div>
+          <div className="payment-line"><div><strong>Наличными</strong><span>Фактически получено</span></div><b>{formatMoney(cashPaid)}</b></div>
+          <div className="payment-due"><span>Осталось получить наличными</span><strong>{formatMoney(cashDue)}</strong></div>
+          <div className="payment-status"><span>Статус зарплаты</span><b className={cashDue === 0 && paymentEarned > 0 ? "paid" : "pending"}>{cashDue === 0 && paymentEarned > 0 ? "Оплачено" : "Ожидает выплату"}</b></div>
+        </section>
+        <section className="settings-card">
+          <div className="settings-title"><Banknote /><div><strong>Внести выплаты</strong><span>Укажи фактически полученные суммы</span></div></div>
+          <label>Аванс на карту, Br<input inputMode="decimal" placeholder="0,00" value={advanceInput} onChange={(event) => setAdvanceInput(event.target.value)} /></label>
+          <label>Основная часть на карту, Br<input inputMode="decimal" placeholder="0,00" value={bankSalaryInput} onChange={(event) => setBankSalaryInput(event.target.value)} /></label>
+          <label>Наличными, Br<input inputMode="decimal" placeholder="0,00" value={cashInput} onChange={(event) => setCashInput(event.target.value)} /><small className="muted">Можно вносить частями. Остаток пересчитается автоматически.</small></label>
+          <button className="primary-button" onClick={submitPayments}>Сохранить выплаты</button>
+          {paymentError && <p className="error">{paymentError}</p>}
+        </section>
+        <section className="settings-card bonus-card">
+          <div className="settings-title"><Banknote /><div><strong>Премия</strong><span>Отдельно от зарплаты</span></div></div>
+          <label>Премия за месяц, Br<input inputMode="decimal" placeholder="0,00" value={bonusInput} onChange={(event) => setBonusInput(event.target.value)} /></label>
+          <button className="secondary-button" onClick={submitPayments}>Сохранить премию</button>
+          <p className="muted">Премия не влияет на остаток зарплаты к получению.</p>
+          {paymentBonus > 0 && <p className="backup-status">Сохранённая премия: {formatMoney(paymentBonus)}</p>}
+        </section>
       </>}
       {tab === "stats" && <>
         <div className="eyebrow">История начислений</div><h1 className="page-title">Статистика</h1>
