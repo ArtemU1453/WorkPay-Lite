@@ -45,7 +45,7 @@ export function parseHoursToMinutes(input: string): number | null {
   const match = normalized.match(/^(\d{1,3})(?:[:.,](\d{1,2}))?$/);
   if (!match) return null;
   const hours = Number(match[1]);
-  const minutes = Number(match[2] ?? "0");
+  const minutes = Number((match[2] ?? "0").slice(0, 2));
   if (hours > 744 || minutes > 59 || (hours === 744 && minutes > 0)) return null;
   return hours * 60 + minutes;
 }
