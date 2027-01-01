@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent, type TransitionEvent as ReactTransitionEvent, type MouseEvent as ReactMouseEvent } from "react";
 import {
-  CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight, CirclePlus,
+  CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight,
   Clock3, House, Settings2, Wallet, X, Pencil, Trash2, Download, ShieldCheck,
   CalendarCheck, RotateCcw, Banknote, Plane,
 } from "lucide-react";
@@ -233,11 +233,6 @@ function App() {
     setSheetDrag({ offset: 0, active: false });
   }
 
-  function openNew(selected = today()) {
-    setEditing(null); setDate(selected); setStart("08:00"); setEnd("17:00");
-    setDayType(getEffectiveDay(selected, overrides).dayType);
-    setError(""); setSelectedDate(null); setEditorOpen(true);
-  }
   function openEdit(day: WorkDay) {
     setEditing(day); setDate(day.date); setStart(day.startTime); setEnd(day.endTime);
     setDayType(day.dayType); setError(""); setSelectedDate(null); setEditorOpen(true);
