@@ -16,7 +16,7 @@ import {
 } from "./storage";
 import { createDayOverride, getEffectiveDay, getProductionDay, CALENDAR_SOURCES } from "./productionCalendar";
 
-type Tab = "home" | "timesheet" | "payment" | "stats" | "settings";
+type Tab = "home" | "payment" | "stats" | "settings";
 const today = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
@@ -440,7 +440,6 @@ function App() {
 
   const nav = [
     { id: "home" as const, label: "Главная", icon: House },
-    { id: "timesheet" as const, label: "Табель", icon: CalendarDays },
     { id: "payment" as const, label: "Оплата", icon: Banknote },
     { id: "stats" as const, label: "Статистика", icon: ChartNoAxesCombined },
     { id: "settings" as const, label: "Настройки", icon: Settings2 },
@@ -479,15 +478,6 @@ function App() {
           <div className="section-heading"><h2>Учёт времени</h2><span>По итогам месяца</span></div>
           <div className="privacy-note"><ShieldCheck size={16}/> Данные хранятся на этом устройстве</div>
         </>}
-        {tab === "timesheet" && <>
-          <div className="month-switch"><button className="icon-button" aria-label="Предыдущий месяц" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1, 1))}><ChevronLeft/></button><h1>{monthLabel(month)}</h1><button className="icon-button" aria-label="Следующий месяц" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1, 1))}><ChevronRight/></button></div>
-          <Calendar month={month} days={days} overrides={overrides} vacations={vacations} onSelect={openCalendarDay} onMonthChange={(delta) => setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1))}/>
-          <div className="calendar-legend"><span><i className="legend-worked"/>Отработано</span><span><i className="legend-weekend"/>Выходной</span><span><i className="legend-holiday"/>Праздник</span><span><i className="legend-transfer"/>Перенос</span><span><i className="legend-vacation"/>Отпуск</span></div>
-          <div className="month-summary"><div><span>Начислено</span><strong>{formatMoney(totalMonthCents)}</strong></div><div><span>Время</span><strong>{formatDuration(totalMonthMinutes)}</strong></div><div><span>Дней</span><strong>{currentMonthDays.length+currentVacationDays.length}</strong></div></div>
-          <div className="section-heading"><h2>Учёт месяца и отпуск</h2><span>{monthlyWork.find((item)=>item.month===monthKey(month)) ? "Часы внесены" : "Нет записи"}</span></div>
-          <div className="shift-list">{monthlyWork.find((item)=>item.month===monthKey(month))&&<div className="stats-row"><div><strong>Обычные часы</strong><span>{formatDuration(monthlyWork.find((item)=>item.month===monthKey(month))!.regularMinutes)}</span></div><b>{formatMoney(calculateEarningsCents(monthlyWork.find((item)=>item.month===monthKey(month))!.regularMinutes,monthlyWork.find((item)=>item.month===monthKey(month))!.regularRateCents))}</b></div>}{monthlyWork.find((item)=>item.month===monthKey(month))&&<div className="stats-row"><div><strong>Выходные и праздники</strong><span>{formatDuration(monthlyWork.find((item)=>item.month===monthKey(month))!.specialMinutes)}</span></div><b>{formatMoney(calculateEarningsCents(monthlyWork.find((item)=>item.month===monthKey(month))!.specialMinutes,monthlyWork.find((item)=>item.month===monthKey(month))!.specialRateCents))}</b></div>}{vacations.filter((v)=>v.days.some((d)=>d.date.startsWith(monthKey(month)))).map((v)=><VacationRow key={v.id} vacation={v} onDelete={()=>removeVacation(v.id)}/>)}{!monthlyWork.some((item)=>item.month===monthKey(month))&&currentMonthDays.length===0&&currentVacationDays.length===0&&<EmptyState text="За этот месяц часы ещё не внесены."/>}</div>
-        </>}
-        
         {tab === "payment" && (() => {
           const key = monthKey(paymentMonth);
           const salaryEarned = days.filter((d) => d.date.startsWith(key)).reduce((sum, d) => sum + d.earningsCents, 0) + (monthlyWork.find((item)=>item.month===key)?.earningsCents ?? 0);
@@ -612,7 +602,7 @@ function App() {
             <button className="primary-button" onClick={submitRate}>Сохранить новую версию тарифов</button>{error && <p className="error">{error}</p>}
           </section>
           <section className="settings-card"><div className="settings-title"><CalendarDays/><div><strong>Производственный календарь</strong><span>Беларусь · 2026–2027</span></div></div>
-            <p className="muted">Календарь Беларуси используется как ориентир. Тип каждой даты можно изменить отдельно в табеле. Для других лет показываются только стандартные субботы и воскресенья, пока не добавлены официальные данные.</p>
+            <p className="muted">Календарь Беларуси используется как ориентир для определения рабочих, выходных и праздничных дней. Для других лет показываются стандартные субботы и воскресенья, пока не добавлены официальные данные.</p>
             <div className="calendar-source-row"><span>2026</span><a href={CALENDAR_SOURCES[2026]} target="_blank" rel="noreferrer">Источник календаря <Download size={13}/></a></div>
             <div className="calendar-source-row"><span>2027</span><a href={CALENDAR_SOURCES[2027]} target="_blank" rel="noreferrer">Источник календаря <Download size={13}/></a></div>
           </section>
