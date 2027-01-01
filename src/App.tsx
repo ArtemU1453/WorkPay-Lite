@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent, type TransitionEvent as ReactTransitionEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
   CalendarDays, ChartNoAxesCombined, ChevronLeft, ChevronRight,
   Clock3, House, Settings2, Wallet, X, Pencil, Trash2, Download, ShieldCheck,
