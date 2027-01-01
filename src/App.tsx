@@ -111,11 +111,11 @@ function App() {
   const homeMonth = new Date(new Date().getFullYear(), new Date().getMonth() + homeMonthOffset, 1);
   const homeMonthDays = days.filter((d) => d.date.startsWith(monthKey(homeMonth)));
   const homeVacationDays = vacations.flatMap((v) => v.days).filter((d) => d.date.startsWith(monthKey(homeMonth)));
-  const homeMonthCents = homeMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + homeVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + homeMonthMonthlyCents;
-  const homeMonthMinutes = homeMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + homeVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0) + homeMonthMonthlyMinutes;
   const homeMonthRecord = monthlyWork.find((item) => item.month === monthKey(homeMonth));
   const homeMonthMonthlyMinutes = (homeMonthRecord?.regularMinutes ?? 0) + (homeMonthRecord?.specialMinutes ?? 0);
   const homeMonthMonthlyCents = homeMonthRecord?.earningsCents ?? 0;
+  const homeMonthCents = homeMonthDays.reduce((sum, d) => sum + d.earningsCents, 0) + homeVacationDays.reduce((sum,d)=>sum+d.earningsCents,0) + homeMonthMonthlyCents;
+  const homeMonthMinutes = homeMonthDays.reduce((sum, d) => sum + d.durationMinutes, 0) + homeVacationDays.reduce((sum,d)=>sum+d.durationMinutes,0) + homeMonthMonthlyMinutes;
   const homeMonthLabel = monthLabel(homeMonth);
   const currentMonthDays = days.filter((d) => d.date.startsWith(monthKey(month)));
   const currentVacationDays = vacations.flatMap((v)=>v.days).filter((d)=>d.date.startsWith(monthKey(month)));
@@ -591,7 +591,7 @@ function App() {
               const monthKeys=Array.from(new Set([...yearRows.map((d)=>d.date.slice(0,7)),...yearMonthly.map((item)=>item.month),...yearVacationDays.map((d)=>d.date.slice(0,7)),...yearPayments.map((p)=>p.month)])).sort().reverse();
               return <section className="stats-year" key={year}>
                 <button className="stats-row stats-year-row" aria-expanded={isExpanded} onClick={()=>setExpandedStatsYear(isExpanded?null:year)}>
-                  <div><strong>{year}</strong><span>{formatDuration(yearMinutes)} · {yearRows.length} смен · {yearVacationDays.length} отпускных дней</span></div>
+                  <div><strong>{year}</strong><span>{formatDuration(yearMinutes)} · {yearMonthly.length ? "месячный учёт" : `${yearRows.length} смен`} · {yearVacationDays.length} отпускных дней</span></div>
                   <b>{formatMoney(yearCents)}</b><ChevronRight className={isExpanded?"stats-chevron expanded":"stats-chevron"}/>
                 </button>
                 {isExpanded&&<div className="stats-month-list">{monthKeys.map((key)=>{
@@ -601,7 +601,7 @@ function App() {
                   const monthlyItem=yearMonthly.find((item)=>item.month===key);
                    const minutes=rows.reduce((sum,d)=>sum+d.durationMinutes,0)+(monthlyItem?.regularMinutes??0)+(monthlyItem?.specialMinutes??0)+vacationRows.reduce((sum,d)=>sum+d.durationMinutes,0);
                   return <button className="stats-row stats-month-row" key={key} onClick={()=>setSelectedStatsMonth(key)}>
-                    <div><strong>{monthLabel(dateObject(key+"-15"))}</strong><span>{formatDuration(minutes)} · {rows.length} смен · {vacationRows.length} отпускных дней</span></div>
+                    <div><strong>{monthLabel(dateObject(key+"-15"))}</strong><span>{formatDuration(minutes)} · {monthlyItem ? "месячный учёт" : `${rows.length} смен`} · {vacationRows.length} отпускных дней</span></div>
                     <b>{formatMoney(cents)}</b><ChevronRight className="stats-chevron"/>
                   </button>;
                 })}</div>}
