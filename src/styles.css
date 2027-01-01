@@ -471,3 +471,59 @@ input, select { font-size: max(16px, 1rem); }
     font-size: 10px;
   }
 }
+
+
+/* Statistics overview: keep all three values inside their own columns. */
+.stats-overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding-inline: 5px;
+}
+.stats-period {
+  min-width: 0;
+  padding-inline: clamp(5px, 1.8vw, 12px);
+  gap: 10px;
+}
+.stats-period span {
+  min-width: 0;
+  font-size: clamp(10px, 2.8vw, 12px);
+  line-height: 1.25;
+  overflow-wrap: normal;
+}
+.stats-period strong {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  font-size: clamp(10px, 3.15vw, 21px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 600px) {
+  .stats-period {
+    padding-inline: 14px;
+  }
+  .stats-period span {
+    font-size: 12px;
+  }
+  .stats-period strong {
+    font-size: clamp(14px, 1.8vw, 22px);
+  }
+}
+@media (max-width: 360px) {
+  .stats-overview {
+    padding-inline: 3px;
+  }
+  .stats-period {
+    padding-inline: 4px;
+  }
+  .stats-period span {
+    font-size: 9px;
+  }
+  .stats-period strong {
+    font-size: 10px;
+    letter-spacing: -.055em;
+  }
+}
